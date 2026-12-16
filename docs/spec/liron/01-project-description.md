@@ -64,6 +64,6 @@ Anyone who wants to save time getting dressed and make better use of the clothes
 
 The project is built in stages. First the core: recognizing items, building the digital closet and the first version of outfit recommendations. Then the advanced features: packing lists, usage tracking and closet sharing. If time allows, we will add:
 
-- **In-store check:** while shopping, the user photographs an item she is considering buying. The app analyzes the photo and tells her how well it fits with her existing closet: which of her items it matches, how many new outfits it creates, and whether she already owns something very similar.
+- **In-store check:** while shopping, the user photographs an item they are considering buying. The app analyzes the photo and tells them how well it fits with their existing closet: which of their items it matches, how many new outfits it creates, and whether they already own something very similar.
 - A personal avatar.
 - Gift recommendations for friends, based on their shared closet.

@@ -21,11 +21,31 @@ Most people own far more clothes than they actually wear. Every morning they spe
 | Outfit recommendations | Outfit suggestions by occasion and weather, likes and taste learning |
 | Packing & sharing | Smart packing list for a trip, closet sharing with friends, trip and sharing notifications |
 
-## Use of AI, and keeping it affordable
+## Where AI is used
 
-The AI parts of Lookey are a vision model (recognizing an item from a photo), a language model (turning a text description into structured tags, and reasoning about outfits and packing), and a multi-agent workflow built with LangGraph that coordinates the recommendation steps. The planned model is Google **Gemini 3.5 Flash Lite** on its free tier.
+AI is not limited to recognizing clothes. It works in several places across the app:
 
-Cost is a core design constraint. Lookey calls the AI **once, when an item is added**. The resulting description and tags are stored in the database, and from then on every feature (closet view, search, statistics, recommendations, packing) reads the item from the database. Recommendation and packing requests send only short text descriptions of items to the model, never images. This keeps the number of AI calls proportional to the number of items added, not to how often the app is used, and keeps the project within the free tier.
+| Feature | What the AI does | Input sent to the model |
+|---|---|---|
+| Add an item from a photo | A vision model identifies the item and fills in its category, colors, pattern, material, weather, formality and tags | The photo, once |
+| Add an item from text | A language model turns a free-text description into the same structured fields | The description, once |
+| Outfit recommendations | Several AI agents work together: one reads the weather forecast for the user's location, one picks matching items for the occasion and weather, and one checks the look and explains it. They also take the user's past likes into account | Weather data and the stored tags of the user's items (text only) |
+| Smart packing list | The AI builds a packing list from the user's own closet, based on the destination, the number of days and the forecast there | Trip details, forecast and stored item tags (text only) |
+
+The agents in the recommendation flow are coordinated with **LangGraph**, an open-source framework for building AI workflows as a graph of steps. Each step (an "agent") does one job, passes its result to the next one, and the graph decides what runs next. This lets us split a complex decision, such as building an outfit, into small, testable steps instead of one long prompt.
+
+The planned model is Google **Gemini 3.5 Flash Lite** on its free tier.
+
+## Keeping AI affordable: analyze once, reuse forever
+
+Cost is a core design constraint. Lookey calls the AI **once, when an item is added**:
+
+1. **The photo is uploaded once** to file storage. The database keeps the item's image URL together with the description and tags that the AI produced.
+2. **Showing the closet needs no AI.** When the app displays the closet, it simply loads each image from its stored URL, like any website shows a picture. The model is not involved.
+3. **Every other feature reads from the database.** Search, filters, statistics, recommendations and packing all use the stored tags.
+4. **Recommendations and packing send text only.** They send short text descriptions of the items to the model, never the images.
+
+This keeps the number of AI calls proportional to the number of items added, not to how often the app is used, and keeps the project within the free tier.
 
 ## Target users
 
@@ -42,4 +62,8 @@ Anyone who wants to save time getting dressed and make better use of the clothes
 
 ## Scope
 
-The project is built in stages. First the core: recognizing items, building the digital closet and the first version of outfit recommendations. Then the advanced features: packing lists, usage tracking and closet sharing. If time allows, we will add a personal avatar and gift recommendations for friends.
+The project is built in stages. First the core: recognizing items, building the digital closet and the first version of outfit recommendations. Then the advanced features: packing lists, usage tracking and closet sharing. If time allows, we will add:
+
+- **In-store check:** while shopping, the user photographs an item she is considering buying. The app analyzes the photo and tells her how well it fits with her existing closet: which of her items it matches, how many new outfits it creates, and whether she already owns something very similar.
+- A personal avatar.
+- Gift recommendations for friends, based on their shared closet.

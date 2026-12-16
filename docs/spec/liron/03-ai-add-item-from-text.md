@@ -47,7 +47,7 @@ The item follows the team's shared schema (docs/task-split.md). The model fills 
 | `userId` | ObjectId | server | from the logged-in user |
 | `imageUrl` | string \| null | user (optional) | empty for text items until a photo is added |
 | `name` | string | AI | short display name, in the language of the description, e.g. "Navy shirt" |
-| `category` | enum | AI | `top`, `bottom`, `dress`, `outerwear`, `shoes`, `accessory` |
+| `category` | enum | AI | `top`, `bottom`, `dress`, `outerwear`, `shoes`, `bag`, `accessory` |
 | `colors` | string[] | AI | 1 to 3 basic color names in English, e.g. `navy`, `beige` |
 | `pattern` | string | AI | e.g. `solid`, `striped`, `checked`, `floral`, `dotted` |
 | `material` | string | AI | e.g. `cotton`, `denim`, `wool`, `leather`, or empty |

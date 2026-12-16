@@ -20,8 +20,8 @@ A language model turns the description into a structured `ClothingItem` with tag
 2. The user types a description (3 to 300 characters) and taps **"Continue"**.
 3. The server sends **one** request to the AI model and receives a structured result.
 4. The app shows a **review screen** with the detected fields (name, category, colors, pattern, material, weather, formality, tags). Every field is editable with chips and pickers, so the user can fix anything the model got wrong.
-5. The user taps **"Save to closet"**. The item is saved with `source: "text"` and appears in the closet.
-6. Optionally, the user can attach a photo later from the item screen. Adding a photo later does **not** trigger another AI call.
+5. On the same screen the user adds a **real image of the item** (see "Item image" below): take or choose a photo, paste a link to the product page in the store, or choose "I'll add it later".
+6. The user taps **"Save to closet"**. The item is saved with `source: "text"` and appears in the closet.
 
 ## Functional requirements
 
@@ -32,7 +32,8 @@ A language model turns the description into a structured `ClothingItem` with tag
 | T-3 | The proposed item fills every field of the shared schema. Fields the model cannot infer are left empty for the user, never invented. |
 | T-4 | Category, weather and formality values are always one of the allowed values below. Invalid values from the model are dropped. |
 | T-5 | The user reviews and can edit every field before saving. Nothing is saved without the user's confirmation. |
-| T-6 | The saved item has `source: "text"`. Its `imageUrl` is empty, and the app shows a line icon of the item's category instead of a photo. |
+| T-6 | The saved item has `source: "text"`. The user can give it a real image of the item itself: a photo from the camera or gallery, or the main product image from a store link. Neither option calls the AI. |
+| T-6a | An item saved without an image shows a line icon of its category and a small "Missing photo" label. The closet has a "Missing photo" filter so the user can complete these items later. |
 | T-7 | If the description is not a clothing item ("buy milk"), the system says so and does not save anything. |
 | T-8 | If the AI service is unavailable or the quota is used up, the user can still add the item manually through the same review screen with empty fields. |
 | T-9 | After saving, no feature calls the AI again for this item. All later reads come from the database. |
@@ -45,7 +46,7 @@ The item follows the team's shared schema (docs/task-split.md). The model fills 
 |---|---|---|---|
 | `id` | ObjectId | server | |
 | `userId` | ObjectId | server | from the logged-in user |
-| `imageUrl` | string \| null | user (optional) | empty for text items until a photo is added |
+| `imageUrl` | string \| null | user | the item's own image (uploaded photo or store product image); empty until added |
 | `name` | string | AI | short display name, in the language of the description, e.g. "Navy shirt" |
 | `category` | enum | AI | `top`, `bottom`, `dress`, `outerwear`, `shoes`, `bag`, `accessory` |
 | `colors` | string[] | AI | 1 to 3 basic color names in English, e.g. `navy`, `beige` |
@@ -86,11 +87,33 @@ POST /items/from-text  { description }
   4. If isClothing = false -> 422 "not a clothing item"
   5. Return the proposed item (NOT saved yet)
 
-POST /items  { ...reviewed item, source: "text" }
-  6. Save to MongoDB (items collection) and return the saved item
+POST /items/image-from-link  { url }
+  6. Fetch the product page, read its og:image, store the image once in file storage
+       on failure (blocked, no image) -> 422, client asks for a photo instead
+  7. Return the stored imageUrl
+
+POST /items/image  (multipart photo)
+  8. Store the photo in file storage and return its imageUrl
+
+POST /items  { ...reviewed item, imageUrl, source: "text" }
+  9. Save to MongoDB (items collection) and return the saved item
 ```
 
 Saving is a separate request on purpose: the AI call proposes, the user decides (T-5), and an item is never stored with tags the user did not see.
+
+## Item image
+
+Every item in the closet should show an image of **the item itself**. An AI model cannot know what the user's own item looks like, so the image always comes from the user, in the cheapest way possible, with no AI call:
+
+| Option | How it works | Cost |
+|---|---|---|
+| 1. Take or choose a photo | The photo is uploaded as is to file storage and its URL is saved in `imageUrl`. There is no AI recognition here, because the tags already came from the text. | Free |
+| 2. Paste a store link | The user pastes the link to the product page where the item was bought (Zara, Bershka, any store). The server reads the page's preview image (the `og:image` meta tag, the same image messaging apps show for a shared link), downloads it once to file storage and saves its URL and the source link. | Free |
+| 3. "I'll add it later" | The item is saved with a category icon and a "Missing photo" label, and can be completed later from the item screen. | Free |
+
+**Known risk (option 2):** some large store websites block automated requests. We will test option 2 on several stores during the POC. If a store blocks it, the user saves the product image from the store to the gallery and uses option 1. If option 2 does not work on most stores, we will choose another way and update this section.
+
+The image is stored once, like any photo in Lookey. Displaying the closet loads it from its URL and never involves the AI.
 
 ## Cost design: the AI is called once, on upload
 

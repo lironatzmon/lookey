@@ -30,7 +30,7 @@ Noa is on the train and wants to finish building her closet before a trip. Her b
 
 ## User flow
 
-1. The user taps "+" in the bottom bar and chooses **"Describe an item"**.
+1. The user taps "+" in the bottom bar. An add menu opens with two options, "Take a photo" and "Describe an item", and the user chooses **"Describe an item"**.
 2. The user types a description (3 to 300 characters) and taps **"Continue"**.
 3. The server sends **one** request to the AI model and receives a structured result.
 4. The app shows a **review screen** with the detected fields (name, category, colors, pattern, material, weather, formality, tags). Every field is editable with chips and pickers, so the user can fix anything the model got wrong.
@@ -198,9 +198,11 @@ This is the main cost principle of Lookey, and the text flow follows it fully:
 
 The two screens of this flow follow the team design standards (docs/design-standards.md) and the home screen design. Interactive file: [mockups/add-item-from-text.html](mockups/add-item-from-text.html).
 
-| Describe an item (step 1 of 2) | Review details (step 2 of 2) |
-|---|---|
-| ![Describe an item](mockups/screen-describe.png) | ![Review details](mockups/screen-review-full.png) |
+The flow starts from the "+" button in the bottom bar, which opens an add menu over the home screen with two options: "Take a photo" (leads to the photo recognition flow) and "Describe an item" (this flow). Interactive file: [mockups/add-menu.html](mockups/add-menu.html).
+
+| Add menu | Describe an item (step 1 of 2) | Review details (step 2 of 2) |
+|---|---|---|
+| ![Add menu](mockups/screen-add-menu.png) | ![Describe an item](mockups/screen-describe.png) | ![Review details](mockups/screen-review-full.png) |
 
 ## References
 

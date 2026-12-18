@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lookey – זיהוי מתמונה ומעקב לבישה</title>
+<meta name="claude:search" content="Four mobile mock-up screens of a smart closet app in Hebrew: adding a clothing item from a photo, checking the details the AI detected with please-check marks, an item page with an I wore it today button and wear history, and closet statistics with unworn items and reminders. Warm cream, brown and light blue palette with line icons.">
+<link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#EFE2D6;display:flex;flex-wrap:wrap;gap:32px;justify-content:center;padding:32px 0}
+*{box-sizing:border-box}
+button,input{font-family:inherit}
+button{cursor:pointer}
+.phone{width:390px;height:844px;display:flex;flex-direction:column;background:#FFF8F0;color:#541A1A;font-family:Calibri,Carlito,'Segoe UI',Arial,sans-serif;overflow:hidden;position:relative}
+.body{flex:1;overflow-y:auto;padding:28px 20px 20px;display:flex;flex-direction:column;gap:18px;scrollbar-width:none}
+.body::-webkit-scrollbar{display:none}
+.body>*{flex-shrink:0}
+.primary.done{background:#D7E9F4;color:#2F5568}
+.top{display:flex;align-items:center;justify-content:space-between}
+.back{width:44px;height:44px;border-radius:50%;border:none;background:#D7E9F4;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.titles{display:flex;flex-direction:column;gap:2px}
+.step{font-size:15px;color:#6E4A40}
+h1{margin:0;font-size:32px;font-weight:700;color:#946D6D}
+h2{margin:0;font-size:22px;font-weight:700;color:#541A1A}
+.bar{display:flex;gap:6px}
+.bar i{flex:1;height:6px;border-radius:3px;background:#EFE2D6}
+.bar i.on{background:#946D6D}
+.card{background:#FFFFFF;border:1.5px solid #EFE2D6;border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.label{font-size:13px;font-weight:700;letter-spacing:1px;color:#946D6D}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tag{font-size:13px;font-weight:700;color:#2F5568;background:#D7E9F4;padding:4px 10px;border-radius:12px;white-space:nowrap}
+.check{font-size:13px;font-weight:700;color:#541A1A;background:#F6E3C8;padding:3px 9px;border-radius:12px;white-space:nowrap}
+.cam{height:300px;border-radius:24px;border:2px dashed #DCC3AA;background:#FFFFFF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#6E4A40;font-size:15px}
+.cam .ring{width:84px;height:84px;border-radius:50%;background:#D7E9F4;display:flex;align-items:center;justify-content:center}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.primary{height:48px;border-radius:14px;border:none;background:#541A1A;color:#FFFFFF;font-size:16px;font-weight:700;width:100%;display:flex;align-items:center;justify-content:center;gap:8px}
+.secondary{height:48px;border-radius:14px;border:1.5px solid #DCC3AA;background:#FFFFFF;color:#541A1A;font-size:16px;font-weight:700;width:100%;display:flex;align-items:center;justify-content:center;gap:8px}
+.tips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tip{background:#D7E9F4;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.tip span{font-size:13px;color:#541A1A}
+.foot{padding:12px 20px 14px;background:#FFF8F0}
+.note{display:flex;gap:10px;align-items:flex-start;background:#D7E9F4;border-radius:16px;padding:12px 14px;font-size:15px;color:#2F5568;line-height:1.35}
+.preview{display:flex;gap:14px}
+.item{width:140px;flex-shrink:0;background:#FFFFFF;border:1.5px solid #EFE2D6;border-radius:20px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.item img{display:block;width:100%;aspect-ratio:3/4;object-fit:contain;border-radius:14px;background:#FFFFFF}
+.iname{display:flex;align-items:center;gap:6px;font-size:16px;font-weight:700}
+.idesc{font-size:13px;color:#6E4A40}
+.side{flex:1;display:flex;flex-direction:column;gap:8px;justify-content:center;font-size:15px;color:#6E4A40;line-height:1.4}
+.field{display:flex;flex-direction:column;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{height:40px;padding:0 16px;border-radius:20px;font-size:15px;font-weight:700;white-space:nowrap;background:transparent;color:#541A1A;border:1.5px solid #DCC3AA}
+.chip[aria-pressed="true"]{background:#541A1A;color:#FFF8F0;border-color:#541A1A}
+.name{height:48px;padding:0 16px;border-radius:16px;background:#FFF8F0;border:1.5px solid #DCC3AA;font-size:16px;font-weight:700;color:#541A1A;width:100%}
+.hero{background:#FFFFFF;border:1.5px solid #EFE2D6;border-radius:24px;height:270px;display:flex;align-items:center;justify-content:center;padding:10px;position:relative}
+.hero img{max-height:100%;max-width:100%;object-fit:contain}
+.edit{position:absolute;top:12px;left:12px;height:36px;padding:0 12px;border-radius:18px;border:1.5px solid #DCC3AA;background:#FFFFFF;color:#541A1A;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:#D7E9F4;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:2px}
+.stat b{font-size:24px;color:#946D6D;display:flex;justify-content:space-between;align-items:center}
+.stat span{font-size:13px}
+.hist{display:flex;flex-direction:column}
+.hist div{display:flex;justify-content:space-between;align-items:center;height:44px;border-bottom:1px solid #EFE2D6;font-size:15px}
+.hist div:last-child{border:0}
+.x{width:44px;height:44px;border:none;background:none;display:flex;align-items:center;justify-content:center}
+.util{display:flex;flex-direction:column;gap:8px}
+.track{height:12px;border-radius:6px;background:#EFE2D6;overflow:hidden}
+.track i{display:block;height:100%;background:#946D6D;border-radius:6px}
+.big{font-size:22px;font-weight:700}
+.un{display:flex;gap:12px;align-items:center}
+.un img{width:64px;height:84px;object-fit:contain;background:#FFFFFF;border:1.5px solid #EFE2D6;border-radius:14px;flex-shrink:0}
+.un .t{flex:1;display:flex;flex-direction:column;gap:2px}
+.un .t b{font-size:16px}
+.un .t span{font-size:13px;color:#6E4A40}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.mini{height:36px;padding:0 12px;border-radius:18px;font-size:13px;font-weight:700;border:1.5px solid #DCC3AA;background:#FFFFFF;color:#541A1A}
+.mini.dark{background:#541A1A;border-color:#541A1A;color:#FFFFFF}
+.cat{display:grid;grid-template-columns:70px minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:13px}
+.cat .track{height:10px}
+.cat .track i{background:#946D6D}
+.top5{display:flex;gap:10px}
+.top5 div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px}
+.top5 img{width:100%;aspect-ratio:3/4;object-fit:contain;background:#FFFFFF;border:1.5px solid #EFE2D6;border-radius:12px}
+.toast{position:absolute;bottom:92px;left:20px;right:20px;background:#541A1A;color:#FFF8F0;border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;font-size:15px}
+.toast button{background:none;border:none;color:#D7E9F4;font-size:15px;font-weight:700;height:44px}
+nav{display:flex;justify-content:space-around;align-items:center;height:76px;padding:0 12px 10px;background:#FFFFFFCC;border-top:1.5px solid #DCC3AA;border-radius:28px 28px 0 0;flex-shrink:0}
+nav button{width:56px;height:48px;border:none;background:transparent;display:flex;align-items:center;justify-content:center;border-radius:16px}
+nav button.on{background:#D7E9F4}
+nav .plus{width:56px;height:56px;border-radius:50%;background:#946D6D;margin-top:-24px;box-shadow:0 0 0 6px #FFF8F0}
+</style>
+</head>
+<body>
+
+<!-- 1. Add from a photo -->
+<div class="phone" id="screen-upload">
+  <div class="body">
+    <div class="top">
+      <div class="titles"><span class="step">שלב 1 מתוך 2</span><h1>צילום בגד</h1></div>
+      <button class="back" aria-label="חזרה" data-i="back"></button>
+    </div>
+    <div class="bar" aria-hidden="true"><i class="on"></i><i></i></div>
+    <div class="cam">
+      <div class="ring" data-i="camera34"></div>
+      <span>בגד אחד בכל צילום</span>
+    </div>
+    <div class="btns">
+      <button class="primary">צילום<span data-i="cameraW"></span></button>
+      <button class="secondary">מהגלריה<span data-i="gallery"></span></button>
+    </div>
+    <h2>לצילום טוב</h2>
+    <div class="tips">
+      <div class="tip"><span data-i="shirt"></span><span>בגד אחד בלבד</span></div>
+      <div class="tip"><span data-i="square"></span><span>על משטח חלק</span></div>
+      <div class="tip"><span data-i="sun"></span><span>באור יום</span></div>
+    </div>
+    <div class="note"><span data-i="info"></span>אנחנו נזהה את סוג הבגד, הצבע, הבד ומתי ללבוש אותו. אפשר לתקן הכל לפני השמירה.</div>
+  </div>
+  <nav data-nav="plus"></nav>
+</div>
+
+<!-- 2. Check details -->
+<div class="phone" id="screen-review">
+  <div class="body">
+    <div class="top">
+      <div class="titles"><span class="step">שלב 2 מתוך 2</span><h1>בדיקת פרטים</h1></div>
+      <button class="back" aria-label="חזרה" data-i="back"></button>
+    </div>
+    <div class="bar" aria-hidden="true"><i class="on"></i><i class="on"></i></div>
+    <div class="card">
+      <div class="row"><span class="label">ככה זה ייראה בארון</span><span class="tag">זוהה מהתמונה</span></div>
+      <div class="preview">
+        <div class="item">
+          <img src="assets/tee.png" alt="טישרט נייבי">
+          <div style="padding:0 4px 2px;display:flex;flex-direction:column">
+            <span class="iname">טישרט נייבי<span data-i="shirt16"></span></span>
+            <span class="idesc">נייבי · יומיומי</span>
+          </div>
+        </div>
+        <div class="side">
+          <span>מילאנו את הפרטים לפי התמונה.</span>
+          <span>שדות עם <span class="check">כדאי לבדוק</span> הם שדות שלא היינו בטוחים בהם.</span>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="field"><span class="label">שם</span><input class="name" aria-label="שם הפריט" value="טישרט נייבי"></div>
+      <div class="field"><div class="row"><span class="label">בד</span><span class="check">כדאי לבדוק</span></div>
+        <div class="chips"><button class="chip" aria-pressed="true">כותנה</button><button class="chip" aria-pressed="false">פשתן</button><button class="chip" aria-pressed="false">סריג</button><button class="chip" aria-pressed="false">+</button></div>
+      </div>
+      <div class="field"><span class="label">קטגוריה</span>
+        <div class="chips"><button class="chip" aria-pressed="true">חולצות</button><button class="chip" aria-pressed="false">מכנסיים</button><button class="chip" aria-pressed="false">שמלות</button><button class="chip" aria-pressed="false">מעילים</button></div>
+      </div>
+      <div class="field"><span class="label">מזג אוויר</span>
+        <div class="chips"><button class="chip" aria-pressed="true">חם</button><button class="chip" aria-pressed="true">נעים</button><button class="chip" aria-pressed="false">קר</button><button class="chip" aria-pressed="false">גשם</button></div>
+      </div>
+      <div class="field"><span class="label">סגנון</span>
+        <div class="chips"><button class="chip" aria-pressed="false">ספורט</button><button class="chip" aria-pressed="true">יומיומי</button><button class="chip" aria-pressed="false">חצי־אלגנטי</button><button class="chip" aria-pressed="false">אלגנטי</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><button class="primary">שמירה לארון<span data-i="closetW"></span></button></div>
+  <nav data-nav="plus"></nav>
+</div>
+
+<!-- 3. Item page with wear tracking -->
+<div class="phone" id="screen-item">
+  <div class="body">
+    <div class="top">
+      <div class="titles"><span class="step">חולצות</span><h1>טישרט נייבי</h1></div>
+      <button class="back" aria-label="חזרה" data-i="back"></button>
+    </div>
+    <div class="hero"><img src="assets/tee.png" alt="טישרט נייבי"><button class="edit">עריכת פרטים<span data-i="pen"></span></button></div>
+    <div class="chips" aria-label="פרטים">
+      <span class="tag">חם</span><span class="tag">נעים</span><span class="tag">יומיומי</span><span class="tag">כותנה</span><span class="tag">שרוול קצר</span>
+    </div>
+    <button class="primary done" aria-disabled="true">נלבש היום<span data-i="checkB"></span></button>
+    <div class="stats">
+      <div class="stat"><b>12<span data-i="hanger20"></span></b><span>פעמים בסך הכל</span></div>
+      <div class="stat"><b>3<span data-i="cal20"></span></b><span>ב־30 הימים האחרונים</span></div>
+      <div class="stat"><b>4<span data-i="clock20"></span></b><span>ימים מהפעם האחרונה</span></div>
+    </div>
+    <div class="card" style="gap:4px">
+      <div class="row"><h2>מתי לבשתי</h2><button class="mini">תאריך אחר</button></div>
+      <div class="hist">
+        <div><span>יום ראשון, 14.12</span><button class="x" aria-label="מחיקת הרישום" data-i="x"></button></div>
+        <div><span>יום רביעי, 3.12</span><button class="x" aria-label="מחיקת הרישום" data-i="x"></button></div>
+        <div><span>יום שישי, 28.11</span><button class="x" aria-label="מחיקת הרישום" data-i="x"></button></div>
+      </div>
+    </div>
+  </div>
+  <div class="toast" role="status">נרשם שלבשת היום<button>ביטול</button></div>
+  <nav data-nav="closet"></nav>
+</div>
+
+<!-- 4. Statistics and unworn items -->
+<div class="phone" id="screen-stats">
+  <div class="body">
+    <div class="top">
+      <div class="titles"><span class="step">הארון שלי</span><h1>סטטיסטיקות</h1></div>
+      <button class="back" aria-label="חזרה" data-i="back"></button>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>48<span data-i="hanger20"></span></b><span>פריטים</span></div>
+      <div class="stat"><b>19<span data-i="cal20"></span></b><span>נלבשו החודש</span></div>
+      <div class="stat"><b>9<span data-i="pricetag20"></span></b><span>לא נלבשו אף פעם</span></div>
+    </div>
+    <div class="card util">
+      <span class="big">לבשת 40% מהארון החודש</span>
+      <div class="track" aria-hidden="true"><i style="width:40%"></i></div>
+      <span class="idesc">19 מתוך 48 פריטים נלבשו ב־30 הימים האחרונים</span>
+    </div>
+    <div class="card">
+      <div class="row"><h2>לא נלבשו מזמן</h2><span class="tag">מעל 60 יום</span></div>
+      <div class="un">
+        <img src="assets/dotdress.webp" alt="שמלת נקודות">
+        <div class="t"><b>שמלת נקודות</b><span>לא נלבשה 75 יום</span>
+          <div class="acts"><button class="mini dark">ללבוש היום</button><button class="mini">להזכיר אחר כך</button><button class="mini">כבר לא בשבילי</button></div>
+        </div>
+      </div>
+      <div class="un">
+        <img src="assets/necklace.png" alt="שרשרת לב">
+        <div class="t"><b>שרשרת לב</b><span>לא נלבשה אף פעם · נוספה לפני 64 יום</span>
+          <div class="acts"><button class="mini dark">ללבוש היום</button><button class="mini">להזכיר אחר כך</button><button class="mini">כבר לא בשבילי</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>הכי נלבשו</h2>
+      <div class="top5">
+        <div><img src="assets/tee.png" alt=""><b>12</b></div>
+        <div><img src="assets/greypants.webp" alt=""><b>10</b></div>
+        <div><img src="assets/sneakers.webp" alt=""><b>9</b></div>
+      </div>
+      <span class="idesc">פעמים ב־90 הימים האחרונים</span>
+    </div>
+    <div class="card">
+      <h2>לפי קטגוריה</h2>
+      <div class="cat"><span>חולצות</span><div class="track"><i style="width:60%"></i></div><span dir="ltr">9/15</span></div>
+      <div class="cat"><span>מכנסיים</span><div class="track"><i style="width:50%"></i></div><span dir="ltr">4/8</span></div>
+      <div class="cat"><span>שמלות</span><div class="track"><i style="width:17%"></i></div><span dir="ltr">1/6</span></div>
+      <div class="cat"><span>נעליים</span><div class="track"><i style="width:57%"></i></div><span dir="ltr">4/7</span></div>
+      <div class="cat"><span>תכשיטים</span><div class="track"><i style="width:8%"></i></div><span dir="ltr">1/12</span></div>
+      <span class="idesc">נלבשו ב־30 הימים האחרונים מתוך כל הפריטים בקטגוריה</span>
+    </div>
+  </div>
+  <nav data-nav="profile"></nav>
+</div>
+
+<script>
+{
+const S=(w,c,d,sw=1.8)=>`<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0">${d}</svg>`;
+const P={
+ back:'<path d="m9 5 7 7-7 7"/>',
+ camera:'<path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13.5" r="3.5"/>',
+ gallery:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',
+ shirt:'<path d="M8 3h8l5 3.5-2.5 3.5-2-1.5V21H7.5V8.5l-2 1.5L3 6.5z"/><path d="M9.5 3c.5 1.5 4.5 1.5 5 0"/>',
+ square:'<rect x="4" y="4" width="16" height="16" rx="3"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+ closet:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 3v18M10 11v2M14 11v2"/>',
+ check:'<path d="m5 12 5 5 9-10"/>',
+ pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/>',
+ hanger:'<path d="M12 6a2 2 0 1 1 2-2c0 1.5-2 2-2 3.5L3 14v2h18v-2z"/>',
+ cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ pricetag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
+ x:'<path d="M6 6l12 12M18 6 6 18"/>',
+ person:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'
+};
+const M={back:[22,'#541A1A','back'],camera34:[34,'#946D6D','camera'],cameraW:[20,'#FFFFFF','camera'],gallery:[20,'#946D6D','gallery'],shirt:[20,'#946D6D','shirt'],shirt16:[16,'#946D6D','shirt'],square:[20,'#946D6D','square'],sun:[20,'#946D6D','sun'],info:[20,'#2F5568','info'],closetW:[20,'#FFFFFF','closet'],checkB:[20,'#2F5568','check'],pen:[16,'#946D6D','pen'],hanger20:[20,'#946D6D','hanger'],cal20:[20,'#946D6D','cal'],clock20:[20,'#946D6D','clock'],pricetag20:[20,'#946D6D','pricetag'],x:[18,'#6E4A40','x']};
+document.querySelectorAll('[data-i]').forEach(e=>{const [w,c,k]=M[e.dataset.i];e.insertAdjacentHTML('beforeend',S(w,c,P[k]))});
+const tabs=[['closet','ארון','closet'],['looks','לוקים','hanger'],['plus','הוספת פריט',''],['cal','לוח שנה','cal'],['profile','פרופיל','person']];
+document.querySelectorAll('[data-nav]').forEach(n=>{n.innerHTML=tabs.map(([id,l,k])=>id==='plus'?`<button class="plus" aria-label="${l}">${S(26,'#FFFFFF','<path d="M12 5v14M5 12h14"/>',2.2)}</button>`:`<button class="${n.dataset.nav===id?'on':''}" aria-label="${l}">${S(24,n.dataset.nav===id?'#946D6D':'#8A6658',P[k])}</button>`).join('')});
+document.querySelectorAll('.chips').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')}));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lookey – הוספת בגד מתיאור</title>
+<meta name="claude:search" content="Two mobile mock-up screens of a smart closet app in Hebrew: describing a clothing item in text, and reviewing the details the app filled in before saving, with options to add a photo or a store link. Warm cream, brown and light blue palette with line icons.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#EFE2D6;display:flex;flex-wrap:wrap;gap:32px;justify-content:center;padding:32px 0}
+*{box-sizing:border-box}
+button,input,textarea{font-family:inherit}
+button{cursor:pointer}
+.scroll::-webkit-scrollbar{display:none}
+.phone{width:390px;height:844px;display:flex;flex-direction:column;background:#FFF8F0;color:#541A1A;font-family:Calibri, Carlito, 'Segoe UI', Arial, sans-serif;overflow:hidden}
+.body{flex:1;overflow-y:auto;padding:28px 20px 24px;display:flex;flex-direction:column;gap:20px;scrollbar-width:none}
+.top{display:flex;align-items:center;gap:12px}
+.back{width:44px;height:44px;border-radius:50%;border:1.5px solid #DCC3AA;background:#FFFFFF80;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+h1{margin:0;font-size:32px;font-weight:700;color:#946D6D}
+.sub{margin:0;font-size:15px;color:#6E4A40}
+.card{background:#FFFFFF;border:1.5px solid #EFE2D6;border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.label{font-size:13px;font-weight:700;letter-spacing:1px;color:#946D6D}
+.tag{font-size:13px;font-weight:700;color:#2F5568;background:#D7E9F4;padding:4px 10px;border-radius:12px}
+textarea{width:100%;height:150px;resize:none;padding:14px 16px;border-radius:16px;background:#FFFFFF80;border:1.5px solid #DCC3AA;font-size:16px;line-height:1.5;color:#541A1A;outline:none}
+.count{font-size:13px;color:#6E4A40;text-align:left}
+.ex{display:flex;align-items:flex-start;gap:8px;font-size:15px;color:#6E4A40;margin:0}
+.primary{height:44px;border-radius:14px;border:none;background:#541A1A;color:#FFFFFF;font-size:16px;font-weight:700;width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{height:40px;padding:0 18px;border-radius:20px;font-size:15px;font-weight:700;white-space:nowrap;background:transparent;color:#541A1A;border:1.5px solid #DCC3AA}
+.chip[aria-pressed="true"]{background:#541A1A;color:#FFF8F0;border-color:#541A1A}
+.field{display:flex;flex-direction:column;gap:8px}
+.name{height:48px;padding:0 16px;border-radius:16px;background:#FFFFFF80;border:1.5px solid #DCC3AA;font-size:16px;font-weight:700;color:#541A1A;outline:none}
+.row{display:flex;justify-content:space-between;align-items:center}
+.photo{display:flex;gap:12px;align-items:stretch}
+.ph{width:96px;aspect-ratio:3/4;border-radius:14px;border:1.5px dashed #DCC3AA;background:#FFF8F0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;flex-shrink:0}
+.ph span{font-size:13px;color:#6E4A40}
+.opts{flex:1;display:flex;flex-direction:column;gap:8px}
+.opt{height:44px;border-radius:14px;border:1.5px solid #DCC3AA;background:#FFFFFF;color:#541A1A;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:space-between;padding:0 14px}
+nav{display:flex;justify-content:space-around;align-items:center;height:76px;padding:0 12px 10px;background:#FFFFFFCC;border-top:1.5px solid #DCC3AA;border-radius:28px 28px 0 0}
+nav button{width:56px;height:48px;border:none;background:transparent;display:flex;align-items:center;justify-content:center}
+nav .plus{width:56px;height:56px;border-radius:50%;background:#946D6D;margin-top:-24px;box-shadow:0 0 0 6px #FFF8F0}
+</style>
+</head>
+<body>
+
+<!-- Screen 1: describe the item -->
+<div class="phone" id="screen-describe" dir="rtl">
+  <div class="body scroll">
+    <div class="top">
+      <button class="back" aria-label="חזרה"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#541A1A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"></path></svg></button>
+      <h1>תאר בגד</h1>
+    </div>
+    <p class="sub">כתבו במשפט אחד מה הבגד, ואנחנו נמלא את הפרטים.</p>
+
+    <div class="card">
+      <div class="row">
+        <span class="label">התיאור שלך</span>
+        <span class="tag">עברית או אנגלית</span>
+      </div>
+      <textarea id="desc" aria-label="תיאור הבגד" maxlength="300">חולצה מכופתרת נייבי מכותנה עם שרוולים ארוכים, לעבודה</textarea>
+      <span class="count" dir="ltr">53 / 300</span>
+    </div>
+
+    <div class="card">
+      <span class="label">מה כדאי לכתוב</span>
+      <p class="ex">סוג הבגד, צבע ובד<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#946D6D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:2px"><path d="M8 3h8l5 3.5-2.5 3.5-2-1.5V21H7.5V8.5l-2 1.5L3 6.5z"></path><path d="M9.5 3c.5 1.5 4.5 1.5 5 0"></path></svg></p>
+      <p class="ex">מתי לובשים אותו: עבודה, ערב, ספורט<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#946D6D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:2px"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg></p>
+      <p class="ex">לאיזה מזג אוויר הוא מתאים<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#946D6D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:2px"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></p>
+    </div>
+
+    <button class="primary">המשך</button>
+  </div>
+  <nav>
+    <button aria-label="ארון"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8A6658" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="M12 3v18M10 11v2M14 11v2"></path></svg></button>
+    <button aria-label="לוקים"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8A6658" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 6a2 2 0 1 1 2-2c0 1.5-2 2-2 3.5L3 14v2h18v-2z"></path></svg></button>
+    <button class="plus" aria-label="הוספת פריט"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+    <button aria-label="לוח שנה"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8A6658" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg></button>
+    <button aria-label="פרופיל"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8A6658" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg></button>
+  </nav>
+</div>
+
+<!-- Screen 2: review the details -->
+<div class="phone" id="screen-review" dir="rtl">
+  <div class="body scroll">
+    <div class="top">
+      <button class="back" aria-label="חזרה"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#541A1A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"></path></svg></button>
+      <h1>בדיקת פרטים</h1>
+    </div>
+    <p class="sub">מילאנו לפי התיאור שלך. אפשר לתקן כל דבר.</p>
+
+    <div class="card">
+      <div class="row">
+        <span class="label">תמונה</span>
+        <span class="tag">חסרה תמונה</span>
+      </div>
+      <div class="photo">
+        <div class="ph">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#946D6D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8l5 3.5-2.5 3.5-2-1.5V21H7.5V8.5l-2 1.5L3 6.5z"></path><path d="M9.5 3c.5 1.5 4.5 1.5 5 0"></path></svg>
+          <span>חולצה</span>
+        </div>
+        <div class="opts">
+          <button class="opt">צילום או גלריה<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#946D6D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v12H4z"></path><circle cx="12" cy="13.5" r="3.5"></circle></svg></button>
+          <button class="opt">קישור מהחנות<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#946D6D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"></path><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"></path></svg></button>
+          <button class="opt">אוסיף אחר כך<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#946D6D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="field">
+        <span class="label">שם</span>
+        <input class="name" aria-label="שם הפריט" value="חולצה מכופתרת נייבי">
+      </div>
+      <div class="field">
+        <span class="label">קטגוריה</span>
+        <div class="chips">
+          <button class="chip" aria-pressed="true">חולצות</button>
+          <button class="chip" aria-pressed="false">מכנסיים</button>
+          <button class="chip" aria-pressed="false">שמלות</button>
+          <button class="chip" aria-pressed="false">מעילים</button>
+          <button class="chip" aria-pressed="false">נעליים</button>
+          <button class="chip" aria-pressed="false">תיקים</button>
+          <button class="chip" aria-pressed="false">תכשיטים</button>
+        </div>
+      </div>
+      <div class="field">
+        <span class="label">צבע · דוגמה · בד</span>
+        <div class="chips">
+          <button class="chip" aria-pressed="true">נייבי</button>
+          <button class="chip" aria-pressed="true">חלק</button>
+          <button class="chip" aria-pressed="true">כותנה</button>
+          <button class="chip" aria-pressed="false" aria-label="הוספה">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="field">
+        <span class="label">מזג אוויר</span>
+        <div class="chips">
+          <button class="chip" aria-pressed="false">חם</button>
+          <button class="chip" aria-pressed="true">נעים</button>
+          <button class="chip" aria-pressed="true">קר</button>
+          <button class="chip" aria-pressed="false">גשם</button>
+        </div>
+      </div>
+      <div class="field">
+        <span class="label">סגנון</span>
+        <div class="chips">
+          <button class="chip" aria-pressed="false">ספורט</button>
+          <button class="chip" aria-pressed="false">יומיומי</button>
+          <button class="chip" aria-pressed="true">חצי־אלגנטי</button>
+          <button class="chip" aria-pressed="false">אלגנטי</button>
+        </div>
+      </div>
+      <div class="field">
+        <span class="label">תגיות</span>
+        <div class="chips">
+          <button class="chip" aria-pressed="true">עבודה</button>
+          <button class="chip" aria-pressed="true">שרוול ארוך</button>
+          <button class="chip" aria-pressed="true">מכופתרת</button>
+          <button class="chip" aria-pressed="false" aria-label="הוספת תגית">+</button>
+        </div>
+      </div>
+    </div>
+
+    <button class="primary">שמירה לארון</button>
+  </div>
+  <nav>
+    <button aria-label="ארון"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8A6658" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="M12 3v18M10 11v2M14 11v2"></path></svg></button>
+    <button aria-label="לוקים"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8A6658" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 6a2 2 0 1 1 2-2c0 1.5-2 2-2 3.5L3 14v2h18v-2z"></path></svg></button>
+    <button class="plus" aria-label="הוספת פריט"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+    <button aria-label="לוח שנה"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8A6658" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg></button>
+    <button aria-label="פרופיל"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8A6658" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg></button>
+  </nav>
+</div>
+
+<script>
+{
+  const ta=document.getElementById('desc'),c=document.querySelector('.count');
+  ta.addEventListener('input',()=>{c.textContent=ta.value.length+' / 300'});
+  c.textContent=ta.value.length+' / 300';
+  document.querySelectorAll('#screen-review .chip').forEach(b=>{
+    if(b.textContent==='+')return;
+    b.addEventListener('click',()=>{
+      const grp=b.parentElement, single=grp.closest('.field').querySelector('.label').textContent;
+      if(single==='קטגוריה'||single==='סגנון')grp.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));
+      else b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');
+    });
+  });
+}
+</script>
+</body>
+</html>

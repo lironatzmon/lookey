@@ -8,7 +8,7 @@ Most people own far more clothes than they actually wear. Every morning they spe
 
 1. **Build the closet.** The user takes or uploads a photo of an item, or simply describes it in a sentence ("navy cotton shirt with long sleeves, for the office"). An AI model identifies the item and fills in its details: category, colors, pattern, material, suitable weather and formality, plus free tags. The user can review and fix the tags, and the item is saved in a personal digital closet.
 2. **Use the closet.** The user browses the closet, filters and searches it, edits or deletes items, and marks items as worn.
-3. **Get help deciding.** A multi-agent recommendation engine suggests complete outfits (including shoes and accessories) for a given occasion and the current weather, using only items the user owns. The user can like outfits, and the system learns their taste over time.
+3. **Get help deciding.** A multi-agent recommendation engine suggests complete outfits (including shoes, bags and accessories) for a given occasion and the current weather, using only items the user owns. The user can like outfits, and the system learns their taste over time.
 4. **Plan and share.** The system builds a packing list for a trip from the user's closet, based on the destination, the number of days and the forecast. Users can share their closet with friends to borrow items, get inspiration or choose a gift.
 5. **Track usage.** The system tracks what is worn, shows closet statistics and reminds the user about items they have not worn for a long time.
 
@@ -34,7 +34,7 @@ AI is not limited to recognizing clothes. It works in several places across the 
 
 The agents in the recommendation flow are coordinated with **LangGraph**, an open-source framework for building AI workflows as a graph of steps. Each step (an "agent") does one job, passes its result to the next one, and the graph decides what runs next. This lets us split a complex decision, such as building an outfit, into small, testable steps instead of one long prompt.
 
-The planned model is Google **Gemini 3.5 Flash Lite** on its free tier.
+The AI model is Google **Gemini 3.5 Flash Lite** on its free tier, with **Gemma 4 31B** as a fallback when the daily quota is used up.
 
 ## Keeping AI affordable: analyze once, reuse forever
 

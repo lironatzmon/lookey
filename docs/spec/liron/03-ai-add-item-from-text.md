@@ -60,7 +60,7 @@ A language model turns the description into a structured `ClothingItem` with tag
 
 The item follows the team's shared schema (docs/task-split.md) with no new fields. The model fills the fields marked "AI". Stored values are in English; the app shows them with Hebrew labels (for example `accessory` is shown as "תכשיטים" and `smart-casual` as "חצי־אלגנטי").
 
-> The shared schema did not fix the category values. This spec proposes the list below, which adds `outerwear` and `bag` to the home screen categories. It must be confirmed with the team so all members use the same values.
+> The shared schema did not fix the category values. This spec proposes the list below, which adds `outerwear`, `bag` and `swimwear` (suggested by Ron for vacation packing lists) to the home screen categories. It must be confirmed with the team so all members use the same values.
 
 | Field | Type | Filled by | Allowed values / notes |
 |---|---|---|---|
@@ -68,7 +68,7 @@ The item follows the team's shared schema (docs/task-split.md) with no new field
 | `userId` | ObjectId | server | from the logged-in user |
 | `imageUrl` | string \| null | AI + image search, user confirms | the AI writes an image search query in the same call, the server finds up to 4 images, and the user picks one (or uploads a photo / store link instead) |
 | `name` | string | AI | short display name, in the language of the description, e.g. "Navy shirt" |
-| `category` | enum | AI | `top`, `bottom`, `dress`, `outerwear`, `shoes`, `bag`, `accessory` |
+| `category` | enum | AI | `top`, `bottom`, `dress`, `outerwear`, `swimwear`, `shoes`, `bag`, `accessory` |
 | `colors` | string[] | AI | 1 to 3 basic color names in English, e.g. `navy`, `beige` |
 | `pattern` | string | AI | e.g. `solid`, `striped`, `checked`, `floral`, `dotted` |
 | `material` | string | AI | e.g. `cotton`, `denim`, `wool`, `leather`, or empty |

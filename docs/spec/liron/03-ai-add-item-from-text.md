@@ -2,7 +2,17 @@
 
 *Owner: Liron Atzmon · Domain: Digital Closet & Users · Jira: SCRUM-10*
 
-> This part goes into the spec under section 3 (Functional requirements), section 4.1 (Closet module) and section 7.1 (API). It is written as one block so the merge on 27.12 can place it.
+> Where each part goes in the Moodle template, for the merge on 27.12:
+>
+> | Part of this file | Template section |
+> |---|---|
+> | Purpose, Functional requirements | 3. Functional Description / Requirements |
+> | How the AI call works, Item image, Cost design, Data source | 4. Architecture and 4.1 Each Module description |
+> | Usage scenario | 6.1 Usage Illustration |
+> | Mockups | 6.2 Mockup |
+> | Server pipeline, Error handling, Privacy and security | 7. Server Side |
+> | API | 7.1 API |
+> | References | 8. References |
 
 ## Purpose
 
@@ -13,6 +23,10 @@ Not every item is easy to photograph: clothes at the laundry, items stored at a 
 > "חצאית מידי פליסה בצבע בז', לערב"
 
 A language model turns the description into a structured `ClothingItem` with tags. The item is saved in the user's closet exactly like an item that was added from a photo, so every other feature (closet view, search, statistics, recommendations, packing) can use it with no extra work.
+
+## Usage scenario
+
+Noa is on the train and wants to finish building her closet before a trip. Her black leather boots are at her parents' home, so she cannot photograph them. She taps "+", chooses "Describe an item" and types "Black leather ankle boots from Zara, good for winter". A few seconds later the review screen shows "Black leather boots", category Shoes, color black, material leather, weather Cold and Rain, and a product photo found online. The first photo is a different model, so she flips to the second one, which is her boots, and taps "Yes, that's it". She changes the style from Casual to Smart-casual and taps "Save to closet". The boots now appear in her closet, and from now on recommendations and packing lists can use them without any further AI call.
 
 ## User flow
 
@@ -106,6 +120,19 @@ POST /items  { ...reviewed item, imageUrl, source: "text" }
 
 Saving is a separate request on purpose: the AI call proposes, the user decides (T-5), and an item is never stored with tags the user did not see.
 
+## API
+
+All endpoints require a valid JWT (`Authorization: Bearer <token>`). The server takes `userId` from the token.
+
+| Method | Path | Request | Response | Errors |
+|---|---|---|---|---|
+| POST | `/items/from-text` | `{ description: string }` (3 to 300 chars) | `{ item: ProposedClothingItem, imageSuggestions: string[] }` (up to 4 image URLs; nothing is saved) | 400 invalid length, 422 not a clothing item, 429 rate limit, 503 AI unavailable |
+| POST | `/items/image-from-link` | `{ url: string }` (store product page) | `{ imageUrl: string }` (image stored in file storage) | 400 invalid URL, 422 no image found or site blocked |
+| POST | `/items/image` | multipart `photo` (JPEG/PNG/WebP, up to 5 MB) | `{ imageUrl: string }` | 400 invalid file, 413 file too large |
+| POST | `/items` | `ClothingItem` without `id`, `userId`, `createdAt`; `source: "text"` | `201` with the saved `ClothingItem` | 400 validation error |
+
+`ProposedClothingItem` has the AI fields of the schema (`name`, `category`, `colors`, `pattern`, `material`, `weather`, `formality`, `tags`). The closet endpoints (list, edit, delete, filter, search) are specified in the closet screens and backend section (SCRUM-11).
+
 ## Item image
 
 Every item in the closet should show an image of the item. Lookey first **tries to find the image automatically**, and only if that fails asks the user for one. None of these steps calls the AI model again.
@@ -123,6 +150,10 @@ The chosen image is downloaded once to file storage, and `imageUrl` points to th
 - A search result shows a *similar* product, not always the user's exact item. That is why the user confirms it and can replace it at any time.
 - Some large store websites block automated requests, which can break step 3. The user can then save the product image to the gallery and use step 2.
 - If automatic search turns out to give poor results, we will choose another way and update this section.
+
+## Data source
+
+This feature does not train or fine-tune any model, so it needs no dataset. It uses the pretrained Gemini model through its API, and the only data it stores is the user's own items. The example items used during development come from the team's shared mock data file (about 30 items, see docs/task-split.md).
 
 ## Cost design: the AI is called once, on upload
 
@@ -170,3 +201,13 @@ The two screens of this flow follow the team design standards (docs/design-stand
 | Describe an item (step 1 of 2) | Review details (step 2 of 2) |
 |---|---|
 | ![Describe an item](mockups/screen-describe.png) | ![Review details](mockups/screen-review-full.png) |
+
+## References
+
+1. Google, "Structured output", Gemini API documentation. https://ai.google.dev/gemini-api/docs/structured-output
+2. Google, "Rate limits", Gemini API documentation. https://ai.google.dev/gemini-api/docs/rate-limits
+3. Google, "Gemini Developer API pricing" (image generation models have no free tier, which is why Lookey does not generate item images). https://ai.google.dev/pricing
+4. Brave, "Brave Search API" (image search, monthly free credit). https://brave.com/search/api/
+5. Brave, "Alternatives to the Google Search API: your options before the 2027 shutdown" (Google Custom Search JSON API closed to new customers and retired on 1.1.2027). https://brave.com/learn/google-api-shutdown/
+6. "The Open Graph protocol" (the `og:image` tag used to read a product image from a store link). https://ogp.me/
+7. NestJS, "Validation" (class-validator DTOs). https://docs.nestjs.com/techniques/validation

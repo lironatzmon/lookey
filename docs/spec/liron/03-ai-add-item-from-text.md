@@ -70,7 +70,7 @@ The server uses the Gemini API's **structured output** feature: the request incl
 
 Prompt outline (system instruction):
 
-> You convert a user's description of one clothing item into JSON that matches the given schema. Use only information stated or clearly implied by the description. If a field cannot be inferred, return an empty value. Write `name` in the language of the description; write all other values in English. If the text does not describe a clothing item, shoes or an accessory, return `{"isClothing": false}`.
+> You convert a user's description of one clothing item into JSON that matches the given schema. Use only information stated or clearly implied by the description. If a field cannot be inferred, return an empty value. Write `name` in the language of the description; write all other values in English. Also write `imageSearchQuery`: a short English query that would find a product photo of this exact item, including the brand if given. If the text does not describe a clothing item, shoes or an accessory, return `{"isClothing": false}`.
 
 The response schema adds two helper fields that are not stored: `isClothing` (boolean), used for requirement T-7, and `imageSearchQuery` (string), a short English search query for a product photo of the item, including the brand if the user mentioned one (for example "navy cotton t-shirt vintage car print"). Both come from the same single call, so finding the image costs no extra AI call.
 

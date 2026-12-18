@@ -29,7 +29,7 @@ A language model turns the description into a structured `ClothingItem` with tag
 |---|---|
 | T-1 | The user can add an item by entering a free-text description of 3 to 300 characters, in Hebrew or English. |
 | T-2 | The system makes exactly one AI call per description and returns a proposed `ClothingItem` within 5 seconds in normal conditions. |
-| T-3 | The proposed item fills every field of the shared schema. Fields the model cannot infer are left empty for the user, never invented. |
+| T-3 | The proposed item fills every AI field of the shared schema (marked "AI" below). Fields the model cannot infer are left empty for the user, never invented. |
 | T-4 | Category, weather and formality values are always one of the allowed values below. Invalid values from the model are dropped. |
 | T-5 | The user reviews and can edit every field before saving. Nothing is saved without the user's confirmation. |
 | T-6 | The system first searches for an image of the item automatically and shows up to 4 results for the user to confirm. If the user rejects them, they can upload a photo or paste a store link. None of these calls the AI. |
@@ -40,7 +40,9 @@ A language model turns the description into a structured `ClothingItem` with tag
 
 ## Data: the shared ClothingItem schema
 
-The item follows the team's shared schema (docs/task-split.md). The model fills the fields marked "AI".
+The item follows the team's shared schema (docs/task-split.md) with no new fields. The model fills the fields marked "AI". Stored values are in English; the app shows them with Hebrew labels (for example `accessory` is shown as "תכשיטים" and `smart-casual` as "חצי־אלגנטי").
+
+> The shared schema did not fix the category values. This spec proposes the list below, which adds `outerwear` and `bag` to the home screen categories. It must be confirmed with the team so all members use the same values.
 
 | Field | Type | Filled by | Allowed values / notes |
 |---|---|---|---|
@@ -62,7 +64,7 @@ The item follows the team's shared schema (docs/task-split.md). The model fills 
 
 ### Model
 
-The team's chosen model is **Gemini 3.5 Flash Lite** on the free tier (15 requests per minute, 500 per day per key). If the quota is exhausted, the server falls back to **Gemma 4 31B** (30 requests per minute, 14,400 per day). Text input is short, so one call costs a few hundred tokens.
+The team's chosen model is **Gemini 3.5 Flash Lite** on the free tier (15 requests per minute, 500 per day per key). If the quota is exhausted, the server falls back to **Gemma 4 31B** (30 requests per minute, 14,400 per day). If the fallback model does not support a response schema, the JSON format is described in the prompt instead, and the same validation (step 3 below) protects the data. Text input is short, so one call costs a few hundred tokens.
 
 ### Structured output
 
@@ -115,7 +117,7 @@ Every item in the closet should show an image of the item. Lookey first **tries 
 | 3. Paste a store link | The user pastes the product page where the item was bought. The server reads the page's preview image (the `og:image` meta tag, the image messaging apps show for a shared link). | Free |
 | 4. "Later" | The item is saved with a category icon and a "Missing photo" label, and the closet has a "Missing photo" filter to complete it later. | Free |
 
-The chosen image is downloaded once to file storage, and `imageUrl` points to the stored copy, so displaying the closet never depends on the store or the search service. For images from search or a store link, the item also keeps the source page URL, and the image is presented as an illustration of the item.
+The chosen image is downloaded once to file storage, and `imageUrl` points to the stored copy, so displaying the closet never depends on the store or the search service. Images from search or a store link are presented as an illustration of the item. The shared schema is not changed: only `imageUrl` is stored.
 
 **Known risks, to be tested in the POC:**
 - A search result shows a *similar* product, not always the user's exact item. That is why the user confirms it and can replace it at any time.
@@ -145,7 +147,8 @@ This is the main cost principle of Lookey, and the text flow follows it fully:
 ## Privacy and security
 
 - The description is sent to Google only to generate the tags. It is not stored apart from the resulting item.
-- The API key is kept in the server's `.env` file, never sent to the client and never committed to Git.
+- Only the short `imageSearchQuery` is sent to the image search service, with no user details.
+- The API keys (Gemini, image search) are kept in the server's `.env` file, never sent to the client and never committed to Git.
 - The endpoint requires a valid JWT. The server always sets `userId` from the token, never from the request body.
 
 ## Acceptance tests (examples)
@@ -156,6 +159,9 @@ This is the main cost principle of Lookey, and the text flow follows it fully:
 | "שמלת ערב ארוכה מסאטן בצבע ירוק בקבוק" | name in Hebrew, category `dress`, colors [`green`], material `satin`, formality `formal` |
 | "Grey hoodie" | category `top`, colors [`grey`], formality `casual`, material may be empty |
 | "Buy milk tomorrow" | 422, nothing saved |
+| "Zara white linen shirt" | `imageSearchQuery` includes "Zara" and "white linen shirt"; the review screen shows up to 4 image suggestions |
+| Image search service is down | The review screen opens with no suggestions and the photo / store link / later options; the item can still be saved |
+| Gemini quota used up and fallback fails | 503; the review screen opens empty for manual entry |
 
 ## Mockups
 

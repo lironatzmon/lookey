@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lookey – התחברות והרשמה, אופציה ב'</title>
+<meta name="claude:search" content="Option B of two mobile mock-up screens of a smart closet app in Hebrew: a log in screen that previews tomorrow's outfit card with weather, and a sign up screen with a labelled four-step progress bar and a live preview of the user's empty closet. Warm cream, brown and light blue palette with line icons.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#EFE2D6;display:flex;flex-wrap:wrap;gap:32px;justify-content:center;padding:32px 0}
+*{box-sizing:border-box}
+button,input{font-family:inherit}
+button{cursor:pointer}
+.phone{width:390px;height:844px;display:flex;flex-direction:column;background:#FFF8F0;color:#541A1A;font-family:Calibri, Carlito, 'Segoe UI', Arial, sans-serif;overflow:hidden}
+.body{flex:1;overflow-y:auto;padding:24px 20px;display:flex;flex-direction:column;gap:20px;scrollbar-width:none}
+/* brand */
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:48px;height:48px;border-radius:50%;background:#946D6D;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.brand h1{margin:0;font-size:32px;font-weight:700;color:#946D6D;line-height:1}
+.brand p{margin:4px 0 0;font-size:15px;color:#6E4A40}
+/* look card, same build as "הלוק של היום" on the home screen */
+.look{background:#FFFFFF;border:1.5px solid #EFE2D6;border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 24px #541A1A0F}
+.look-head{display:flex;justify-content:space-between;align-items:center}
+.over{font-size:13px;font-weight:700;letter-spacing:1px;color:#946D6D}
+.wx{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;color:#2F5568;background:#D7E9F4;padding:4px 10px;border-radius:12px}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.trio figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.trio img{display:block;width:100%;height:110px;padding:6px;object-fit:contain;border-radius:16px;border:1px solid #EFE2D6}
+.trio figcaption{display:flex;align-items:center;gap:4px;font-size:14px;font-weight:700}
+.look-note{margin:0;font-size:13px;color:#6E4A40;text-align:center}
+/* form */
+h2{margin:0;font-size:22px;font-weight:700;color:#541A1A}
+.form{display:flex;flex-direction:column;gap:12px}
+.field{display:flex;flex-direction:column;gap:6px}
+.label{font-size:13px;font-weight:700;color:#541A1A}
+.inp{display:flex;align-items:center;gap:10px;height:48px;padding:0 16px;border-radius:16px;background:#FFFFFF;border:1.5px solid #DCC3AA}
+.inp:focus-within{border-color:#946D6D;box-shadow:0 0 0 3px #D7E9F4}
+.inp input{flex:1;min-width:0;border:none;background:transparent;font-size:16px;color:#541A1A;outline:none}
+.inp input::placeholder{color:#8A6658}
+.eye{width:44px;height:44px;margin-left:-12px;border:none;background:none;display:flex;align-items:center;justify-content:center}
+.primary{height:52px;border-radius:14px;border:none;background:#541A1A;color:#FFFFFF;font-size:16px;font-weight:700;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px}
+.switch{display:flex;justify-content:center;align-items:center;gap:6px;font-size:15px;color:#6E4A40}
+.switch a{font-weight:700;color:#541A1A;text-decoration:underline;text-decoration-color:#DCC3AA;text-underline-offset:4px;min-height:44px;display:inline-flex;align-items:center}
+/* sign up */
+.top{display:flex;align-items:center;justify-content:space-between}
+.titles{display:flex;flex-direction:column;gap:2px}
+.titles h1{margin:0;font-size:32px;font-weight:700;color:#946D6D}
+.step{font-size:15px;color:#6E4A40}
+.back{width:44px;height:44px;border-radius:50%;border:none;background:#D7E9F4;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.stepper{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.stepper div{display:flex;flex-direction:column;gap:6px}
+.stepper i{height:6px;border-radius:3px;background:#EFE2D6}
+.stepper span{font-size:13px;color:#6E4A40;text-align:center}
+.stepper .on i{background:#946D6D}
+.stepper .on span{color:#541A1A;font-weight:700}
+.closet{background:#FFFFFF;border:1.5px solid #EFE2D6;border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.closet-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.closet-head h3{margin:0;font-size:22px;font-weight:700;color:#541A1A}
+.closet-head p{margin:2px 0 0;font-size:13px;color:#6E4A40}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.slot{height:84px;border:1.5px dashed #DCC3AA;border-radius:16px;background:#FFF8F0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.slot span{font-size:13px;color:#6E4A40}
+.rules{display:flex;gap:8px;flex-wrap:wrap}
+.rule{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;color:#2F5568;background:#D7E9F4;padding:4px 10px;border-radius:12px}
+.rule svg{display:block}
+.rule.off{background:#FFFFFF;color:#6E4A40;border:1px solid #EFE2D6;font-weight:400}
+.rule.off svg{display:none}
+</style>
+</head>
+<body>
+
+<!-- Screen 1B: log in -->
+<div class="phone" id="screen-login" dir="rtl">
+  <div class="body" style="justify-content:center">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7a2 2 0 1 1 2-2c0 1.5-2 2-2 3.5L3 15v2h18v-2z"></path></svg></div>
+      <div><h1>Lookey</h1><p>הארון שלך, מסודר וחכם</p></div>
+    </div>
+
+    <section class="look" aria-label="דוגמה ללוק">
+      <div class="look-head">
+        <span class="over">הלוק שלך למחר</span>
+        <span class="wx">22° · שמשי<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#C98A2E" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></span>
+      </div>
+      <div class="trio">
+        <figure><img src="assets/tee.png" alt="טישרט נייבי" style="background:#FFFFFF"><figcaption>טישרט<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#946D6D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8l5 3.5-2.5 3.5-2-1.5V21H7.5V8.5l-2 1.5L3 6.5z"></path><path d="M9.5 3c.5 1.5 4.5 1.5 5 0"></path></svg></figcaption></figure>
+        <figure><img src="assets/greypants.webp" alt="מכנס אפור" style="background:#F1F1F1"><figcaption>מכנס<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#946D6D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10l1.5 18h-4.5L12 9l-2 12H5.5z"></path><path d="M7 6h10"></path></svg></figcaption></figure>
+        <figure><img src="assets/sneakers.webp" alt="סניקרס ירוקות" style="background:#EDEBE7"><figcaption>סניקרס<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#946D6D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15V9h5l2 3h7c2 0 4 1 4 3v2H3z"></path><path d="M3 17h18"></path></svg></figcaption></figure>
+      </div>
+      <p class="look-note">כל בוקר לוק חדש, לפי מזג האוויר והבגדים שלך</p>
+    </section>
+
+    <form class="form" onsubmit="event.preventDefault()">
+      <h2>שמחים לראות אותך שוב</h2>
+      <label class="field"><span class="label">אימייל</span>
+        <span class="inp"><input type="email" dir="ltr" placeholder="name@example.com" autocomplete="email"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#946D6D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg></span></label>
+      <label class="field"><span class="label">סיסמה</span>
+        <span class="inp"><input type="password" dir="ltr" value="lookey2027" autocomplete="current-password"><button type="button" class="eye" aria-label="הצגת הסיסמה"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#946D6D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg></button></span></label>
+      <button class="primary">כניסה לארון<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg></button>
+      <div class="switch">אין לך חשבון?<a href="#screen-signup">להרשמה</a></div>
+    </form>
+  </div>
+</div>
+
+<!-- Screen 2B: sign up (step 1 of 4) -->
+<div class="phone" id="screen-signup" dir="rtl">
+  <div class="body">
+    <div class="top">
+      <div class="titles">
+        <span class="step">שלב 1 מתוך 4</span>
+        <h1>יצירת חשבון</h1>
+      </div>
+      <button class="back" aria-label="חזרה"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#541A1A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"></path></svg></button>
+    </div>
+
+    <div class="stepper" aria-label="שלבי ההרשמה">
+      <div class="on"><i></i><span>חשבון</span></div>
+      <div><i></i><span>עיר</span></div>
+      <div><i></i><span>סגנון</span></div>
+      <div><i></i><span>צבעים</span></div>
+    </div>
+
+    <section class="closet" aria-live="polite">
+      <div class="closet-head">
+        <div><h3 id="closet-title">הארון של לירון</h3><p>ריק בינתיים, מוכן לבגד הראשון</p></div>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#946D6D" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:4px"><rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="M12 3v18M10 11v2M14 11v2"></path></svg>
+      </div>
+      <div class="slots" aria-hidden="true">
+        <div class="slot"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#946D6D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l5 3.5-2.5 3.5-2-1.5V21H7.5V8.5l-2 1.5L3 6.5z"></path><path d="M9.5 3c.5 1.5 4.5 1.5 5 0"></path></svg><span>חולצות</span></div>
+        <div class="slot"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#946D6D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10l1.5 18h-4.5L12 9l-2 12H5.5z"></path><path d="M7 6h10"></path></svg><span>מכנסיים</span></div>
+        <div class="slot"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#946D6D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15V9h5l2 3h7c2 0 4 1 4 3v2H3z"></path><path d="M3 17h18"></path></svg><span>נעליים</span></div>
+      </div>
+    </section>
+
+    <form class="form" onsubmit="event.preventDefault()">
+      <label class="field"><span class="label">שם</span>
+        <span class="inp"><input id="su-name" type="text" value="לירון" autocomplete="given-name"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#946D6D" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="flex-shrink:0"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg></span></label>
+      <label class="field"><span class="label">אימייל</span>
+        <span class="inp"><input type="email" dir="ltr" value="liron@example.com" autocomplete="email"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#946D6D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg></span></label>
+      <label class="field"><span class="label">סיסמה</span>
+        <span class="inp"><input id="su-pass" type="password" dir="ltr" value="closet7" autocomplete="new-password"><button type="button" class="eye" aria-label="הצגת הסיסמה"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#946D6D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg></button></span></label>
+      <div class="rules" id="rules">
+        <span class="rule" data-r="len">8 תווים לפחות<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#2F5568" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg></span>
+        <span class="rule" data-r="let">אות<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#2F5568" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg></span>
+        <span class="rule" data-r="num">מספר<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#2F5568" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg></span>
+      </div>
+      <button class="primary">המשך<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg></button>
+      <div class="switch">כבר יש לך חשבון?<a href="#screen-login">להתחברות</a></div>
+    </form>
+  </div>
+</div>
+
+<script>
+{
+  const p=document.getElementById('su-pass'), n=document.getElementById('su-name'), t=document.getElementById('closet-title');
+  const chk=()=>{const v=p.value,ok={len:v.length>=8,let:/[A-Za-zא-ת]/.test(v),num:/\d/.test(v)};
+    document.querySelectorAll('#rules .rule').forEach(r=>r.classList.toggle('off',!ok[r.dataset.r]))};
+  p.addEventListener('input',chk);chk();
+  n.addEventListener('input',()=>{t.textContent=n.value.trim()?'הארון של '+n.value.trim():'הארון שלי'});
+  document.querySelectorAll('.eye').forEach(b=>b.addEventListener('click',()=>{const i=b.parentElement.querySelector('input');const show=i.type==='password';i.type=show?'text':'password';b.setAttribute('aria-label',show?'הסתרת הסיסמה':'הצגת הסיסמה')}));
+}
+</script>
+</body>
+</html>

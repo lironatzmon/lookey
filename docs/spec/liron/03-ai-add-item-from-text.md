@@ -7,8 +7,8 @@
 > | Part of this file | Template section |
 > |---|---|
 > | Purpose, Functional requirements | 3. Functional Description / Requirements |
-> | How the AI call works, Item image, Cost design, Data source | 4. Architecture and 4.1 Each Module description |
-> | Usage scenario | 6.1 Usage Illustration |
+> | Architecture of this feature, Server modules, How the AI call works, Item image, Cost design, Data source | 4. Architecture and 4.1 Each Module description |
+> | Usage scenarios | 6.1 Usage Illustration |
 > | Mockups | 6.2 Mockup |
 > | Server pipeline, Error handling, Privacy and security | 7. Server Side |
 > | API | 7.1 API |
@@ -24,9 +24,13 @@ Not every item is easy to photograph: clothes at the laundry, items stored at a 
 
 A language model turns the description into a structured `ClothingItem` with tags. The item is saved in the user's closet exactly like an item that was added from a photo, so every other feature (closet view, search, statistics, recommendations, packing) can use it with no extra work.
 
-## Usage scenario
+## Usage scenarios
 
-Noa is on the train and wants to finish building her closet before a trip. Her black leather boots are at her parents' home, so she cannot photograph them. She taps "+", chooses "Describe an item" and types "Black leather ankle boots from Zara, good for winter". A few seconds later the review screen shows "Black leather boots", category Shoes, color black, material leather, weather Cold and Rain, and a product photo found online. The first photo is a different model, so she flips to the second one, which is her boots, and taps "Yes, that's it". She changes the style from Casual to Smart-casual and taps "Save to closet". The boots now appear in her closet, and from now on recommendations and packing lists can use them without any further AI call.
+**Scenario 1: an item that is not at home.** Noa is on the train and wants to finish building her closet before a trip. Her black leather boots are at her parents' home, so she cannot photograph them. She taps "+", chooses "Describe an item" and types "Black leather ankle boots from Zara, good for winter". A few seconds later the review screen shows "Black leather boots", category Shoes, color black, material leather, weather Cold and Rain, and a product photo found online. The first photo is a different model, so she flips to the second one, which is her boots, and taps "Yes, that's it". She changes the style from Casual to Smart-casual and taps "Save to closet". The boots now appear in her closet, and from now on recommendations and packing lists can use them without any further AI call.
+
+**Scenario 2: the search does not find the item.** Dan describes "light grey wool coat my grandmother knitted". The review screen fills in the details (Outerwear, grey, wool, Cold), but none of the four photos is his coat, because it is handmade. He taps "Photo", takes a picture of the coat on a hanger and saves it. The photo is stored as is, without another AI call.
+
+**Scenario 3: a bought-online item and a text that is not clothing.** Maya bought a dress online and describes it, but the suggested photos show similar dresses only. She taps "Store link", pastes the product page from the store, and the exact product photo appears. Later, by mistake, she types "pick up the dry cleaning" in the description box. The app answers "This doesn't look like a clothing item" and nothing is saved.
 
 ## User flow
 
@@ -73,6 +77,24 @@ The item follows the team's shared schema (docs/task-split.md) with no new field
 | `tags` | string[] | AI | up to 8 free tags, e.g. `office`, `long sleeves`, `button-down` |
 | `source` | enum | server | `text` (or `photo` for Rom's flow) |
 | `createdAt` | Date | server | |
+
+## Architecture of this feature
+
+![Add an item from text: components and data flow](mockups/architecture-add-from-text.png)
+
+## Server modules
+
+The feature lives in the server's **Items module** (NestJS), owned by the closet domain. It is built from small services, each with one responsibility:
+
+| Sub-module | Responsibility |
+|---|---|
+| `ItemsController` | The REST endpoints of the API below. Checks the JWT, takes `userId` from the token and validates request bodies. |
+| `AiTaggingService` | Builds the prompt and the response schema, makes the single Gemini call, falls back to Gemma when the quota is used up, and validates the answer against the allowed values. |
+| `ImageSearchService` | Sends the AI's `imageSearchQuery` to the image search API and returns up to 4 image URLs. Failure returns an empty list and never blocks the flow. |
+| `ImageStorageService` | Stores uploaded photos and chosen images once in file storage, and reads the `og:image` of a store link. |
+| `ItemsRepository` | Reads and writes the `items` collection in MongoDB with the shared `ClothingItem` schema. |
+
+The AI and search keys are read from environment variables by `AiTaggingService` and `ImageSearchService` only.
 
 ## How the AI call works
 
@@ -196,9 +218,9 @@ This is the main cost principle of Lookey, and the text flow follows it fully:
 
 ## Mockups
 
-The two screens of this flow follow the team design standards (docs/design-standards.md) and the home screen design. Interactive file: [mockups/add-item-from-text.html](mockups/add-item-from-text.html).
+The screens of this flow follow the team design standards (docs/design-standards.md) and the home screen design. Interactive file: [mockups/add-item-from-text.html](mockups/add-item-from-text.html).
 
-The flow starts from the "+" button in the bottom bar, which opens an add menu over the home screen with two options: "Take a photo" (leads to the photo recognition flow) and "Describe an item" (this flow). Interactive file: [mockups/add-menu.html](mockups/add-menu.html).
+The flow starts from the "+" button in the bottom bar, which opens an add menu over the home screen with two large tiles: "Take a photo" (leads to the photo recognition flow) and "Describe an item" (this flow). Below them, a "N items are waiting for a photo" card leads to the items saved without an image (T-6a). Interactive file: [mockups/add-menu.html](mockups/add-menu.html).
 
 | Add menu | Describe an item (step 1 of 2) | Review details (step 2 of 2) |
 |---|---|---|

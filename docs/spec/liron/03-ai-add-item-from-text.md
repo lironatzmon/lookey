@@ -46,7 +46,7 @@ The item follows the team's shared schema (docs/task-split.md). The model fills 
 |---|---|---|---|
 | `id` | ObjectId | server | |
 | `userId` | ObjectId | server | from the logged-in user |
-| `imageUrl` | string \| null | user | the item's own image (uploaded photo or store product image); empty until added |
+| `imageUrl` | string \| null | AI + image search, user confirms | the AI writes an image search query in the same call, the server finds up to 4 images, and the user picks one (or uploads a photo / store link instead) |
 | `name` | string | AI | short display name, in the language of the description, e.g. "Navy shirt" |
 | `category` | enum | AI | `top`, `bottom`, `dress`, `outerwear`, `shoes`, `bag`, `accessory` |
 | `colors` | string[] | AI | 1 to 3 basic color names in English, e.g. `navy`, `beige` |
@@ -72,7 +72,7 @@ Prompt outline (system instruction):
 
 > You convert a user's description of one clothing item into JSON that matches the given schema. Use only information stated or clearly implied by the description. If a field cannot be inferred, return an empty value. Write `name` in the language of the description; write all other values in English. If the text does not describe a clothing item, shoes or an accessory, return `{"isClothing": false}`.
 
-The response schema adds one helper field, `isClothing` (boolean), that is used for requirement T-7 and is not stored.
+The response schema adds two helper fields that are not stored: `isClothing` (boolean), used for requirement T-7, and `imageSearchQuery` (string), a short English search query for a product photo of the item, including the brand if the user mentioned one (for example "navy cotton t-shirt vintage car print"). Both come from the same single call, so finding the image costs no extra AI call.
 
 ### Server pipeline
 
@@ -85,7 +85,7 @@ POST /items/from-text  { description }
   3. Validate the JSON (class-validator DTO): drop values outside the enums,
      trim strings, cap tags at 8, colors at 3
   4. If isClothing = false -> 422 "not a clothing item"
-  5. Search images once with a query built from the returned fields (Brave Image Search)
+  5. Search images once with the AI's imageSearchQuery (Brave Image Search)
        on failure -> continue with no suggestions
   6. Return the proposed item + up to 4 image suggestions (NOT saved yet)
 
@@ -110,7 +110,7 @@ Every item in the closet should show an image of the item. Lookey first **tries 
 
 | Step | How it works | Cost |
 |---|---|---|
-| 1. Automatic image search (first) | Right after the AI call, the server builds a short search query from the fields it already has (for example "navy cotton t-shirt car print", plus the brand if the user wrote one) and sends it to an image search API (Brave Search API). The review screen shows the top 4 results as "Is this your item?". The user flips between them and taps "Yes, that's it". | Free: Brave's monthly free credit covers about 1,000 searches |
+| 1. Automatic image search (first) | In the same AI call, the model also writes `imageSearchQuery`, the best search query for a photo of this item (for example "navy cotton t-shirt car print", plus the brand if the user wrote one). The server sends it to an image search API (Brave Search API). The review screen shows the top 4 results as "Is this your item?". The user flips between them and taps "Yes, that's it". | Free: Brave's monthly free credit covers about 1,000 searches |
 | 2. Take or choose a photo | If none of the results is the item, the user uploads a photo. It is stored as is, with no AI recognition, because the tags already came from the text. | Free |
 | 3. Paste a store link | The user pastes the product page where the item was bought. The server reads the page's preview image (the `og:image` meta tag, the image messaging apps show for a shared link). | Free |
 | 4. "Later" | The item is saved with a category icon and a "Missing photo" label, and the closet has a "Missing photo" filter to complete it later. | Free |

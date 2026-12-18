@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Add item from photo: architecture</title>
+<meta name="claude:search" content="Architecture diagram of the Lookey feature that adds a clothing item from a photo. Three columns show the client steps, the server services and the external services, with arrows for the data flow. Warm cream and burgundy boxes, light blue for external services.">
+<meta name="viewport" content="width=device-width">
+<link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#FFF8F0;font-family:Calibri,Carlito,Arial,sans-serif;color:#541A1A}
+#d{width:1100px;padding:28px 32px 24px;background:#FFF8F0}
+h1{margin:0 0 4px;font-size:26px;color:#946D6D}
+.sub{margin:0 0 20px;font-size:15px;color:#6E4A40}
+.cols{display:grid;grid-template-columns:230px 60px 330px 60px 330px;align-items:stretch}
+.head{font-size:13px;font-weight:700;letter-spacing:1px;color:#6E4A40;text-transform:uppercase;padding:0 0 8px;height:31px}
+.box{background:#FFFFFF;border:1.5px solid #EFE2D6;border-radius:16px;padding:12px 14px;margin:0 0 14px;height:84px;display:flex;flex-direction:column;justify-content:center}
+.box b{font-size:16px}
+.box span{font-size:13px;color:#6E4A40}
+.box .n{color:#FFFFFF}
+.cols>div{padding-top:10px}
+.ext{background:#D7E9F4;border-color:#D7E9F4}
+.ext span{color:#2F5568}
+.db{border:2px solid #541A1A}
+.arr{display:flex;flex-direction:column}
+.arr div{height:84px;margin:0 0 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#946D6D}
+.n{display:inline-flex;width:22px;height:22px;border-radius:50%;background:#541A1A;color:#fff;font-size:13px;font-weight:700;align-items:center;justify-content:center;margin-right:6px;vertical-align:middle}
+.mod{border:1.5px dashed #DCC3AA;border-radius:20px;padding:10px 10px 0;background:#FFFFFF80}
+.mod .head{padding-left:4px}
+.foot{margin-top:6px;background:#541A1A;color:#FFF8F0;border-radius:14px;padding:12px 16px;font-size:15px}
+</style></head><body>
+<div id="d">
+<h1>Add an item from a photo: components and data flow</h1>
+<p class="sub">One AI vision call when the item is added. Everything after that reads from the database and file storage.</p>
+<div class="cols">
+  <div>
+    <div class="head">Client (React web app)</div>
+    <div class="box"><b><span class="n">1</span>Take or choose a photo</b><span>camera or gallery</span></div>
+    <div class="box"><b><span class="n">2</span>Shrink on device</b><span>longest side 1024 px, JPEG</span></div>
+    <div class="box"><b><span class="n">3</span>Review screen</b><span>photo + editable tags, "Please check" marks</span></div>
+    <div class="box"><b><span class="n">4</span>Save to closet</b><span>user confirms</span></div>
+  </div>
+  <div class="arr"><div style="height:31px;margin:0"></div>
+    <div><svg width="56" height="16"><path d="M2 8h48M44 3l6 5-6 5" fill="none" stroke="#946D6D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>upload</div>
+    <div><svg width="56" height="16"><path d="M2 8h48M44 3l6 5-6 5" fill="none" stroke="#946D6D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div><svg width="56" height="16"><path d="M54 8H6M12 3 6 8l6 5" fill="none" stroke="#946D6D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>JSON</div>
+    <div><svg width="56" height="16"><path d="M2 8h48M44 3l6 5-6 5" fill="none" stroke="#946D6D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>REST</div>
+  </div>
+  <div class="mod">
+    <div class="head">Server: NestJS Recognition module</div>
+    <div class="box"><b>RecognitionController</b><span>JWT auth, file type and size checks, rate limit</span></div>
+    <div class="box"><b>PhotoStorageService</b><span>removes EXIF, stores the photo once, cleans unsaved photos</span></div>
+    <div class="box"><b>VisionTaggingService</b><span>photo + prompt + response schema, validation, fallback model</span></div>
+    <div class="box"><b>RecognitionItemsRepository</b><span>saves the confirmed ClothingItem</span></div>
+  </div>
+  <div class="arr"><div style="height:31px;margin:0"></div>
+    <div></div>
+    <div><svg width="56" height="16"><path d="M2 8h48M44 3l6 5-6 5" fill="none" stroke="#946D6D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>store once</div>
+    <div><svg width="56" height="16"><path d="M2 8h48M44 3l6 5-6 5" fill="none" stroke="#946D6D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>1 call</div>
+    <div><svg width="56" height="16"><path d="M2 8h48M44 3l6 5-6 5" fill="none" stroke="#946D6D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </div>
+  <div>
+    <div class="head">External services and data</div>
+    <div class="box" style="visibility:hidden"></div>
+    <div class="box ext"><b>File storage</b><span>the photo becomes the item's imageUrl</span></div>
+    <div class="box ext"><b>Gemini 3.5 Flash Lite (vision)</b><span>medium resolution, 560 tokens; Gemma 4 31B as fallback</span></div>
+    <div class="box db"><b>MongoDB: items collection</b><span>shared ClothingItem schema, source = "photo"</span></div>
+  </div>
+</div>
+<div class="foot">After saving: closet view, search, wear tracking, statistics, recommendations and packing lists read the item from MongoDB only. No further AI calls for this item.</div>
+</div></body></html>

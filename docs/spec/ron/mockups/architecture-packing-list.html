@@ -43,18 +43,18 @@ h1{margin:0 0 4px;font-size:26px;color:#946D6D}
     <div class="box"><b>TripWeatherService</b><span>geocoding, forecast or average, weather tags, 6 h cache</span></div>
     <div class="box"><b>ClosetFilterService</b><span>weather + activity filter, at most 80 items</span></div>
     <div class="box"><b>PackingAiService / PackingRulesService</b><span>one AI call + validation; rules if the AI is down</span></div>
-    <div class="box"><b>BorrowSuggestionService + Repository</b><span>friends' items for missing entries; saves the list</span></div>
+    <div class="box"><b>BorrowSuggestionService + Repository</b><span>friends' items from LendingModule (SCRUM-27); saves the list</span></div>
   </div>
   <div class="arr"><div style="height:31px;margin:0"></div>
-    <div></div><div>no key</div><div>read only</div><div>1 call, text</div><div></div>
+    <div>calls</div><div>no key</div><div>read only</div><div>1 call, text</div><div>store</div>
   </div>
   <div>
-    <div class="head">External services and data</div>
-    <div class="box" style="visibility:hidden"></div>
+    <div class="head">Other modules, services and data</div>
+    <div class="box" style="border-style:dashed;border-color:#DCC3AA"><b>LendingModule (SCRUM-27)</b><span>friends' open items; items lent out during the trip</span></div>
     <div class="box ext"><b>Open-Meteo</b><span>Geocoding, Forecast (16 days), Historical Weather</span></div>
     <div class="box db"><b>MongoDB: items</b><span>shared ClothingItem schema, read only</span></div>
     <div class="box ext"><b>Gemini 3.5 Flash Lite</b><span>free tier; Gemma 4 31B as fallback</span></div>
-    <div class="box db"><b>MongoDB: packingLists + sharing</b><span>saved lists; lending permissions (SCRUM-27)</span></div>
+    <div class="box db"><b>MongoDB: packingLists</b><span>saved lists. Sharing data is read only through LendingModule</span></div>
   </div>
 </div>
 <div class="foot">At most 4 AI calls per trip (one list + 3 new lists). Item tags were created once when each item was added; the packing list only reads them.</div>

@@ -33,7 +33,7 @@ The sharing is built around lending, not around showing a closet. Friends see on
 
 **Scenario 2: borrowing the jacket.** Noa's packing list for Eilat says "A light jacket is missing" and offers Maya's denim jacket. She taps "Request", the dates 24 to 26 December are already filled in from the trip, and she adds "Thanks! I'll bring it back Sunday". Maya gets a notification, opens the request, sees the jacket, the dates and the message, and taps "Approve". Noa gets a notification, and the jacket appears in her list as "Borrowed from Maya". On Sunday Maya receives her jacket, opens the request and taps "Returned". The jacket is free for other requests again.
 
-**Scenario 3: choosing what to share and getting reminders.** Maya goes to "My items for lending" and switches on four items: the denim jacket, the polka dot dress, the heart necklace and the green sneakers. Her wool coat stays private, and her friends cannot see that it exists. Three days before Maya's own trip to Berlin, she gets the notification "Berlin in 3 days: you packed 2 of 7 items", and taps it to open the list. A week later the forecast for Berlin arrives, and a second notification offers to refresh the list.
+**Scenario 3: choosing what to share and getting reminders.** Maya goes to "My items for lending" and switches on four items: the denim jacket, the polka dot dress, the heart necklace and the green sneakers. Her wool coat stays private, and her friends cannot see that it exists. Maya also planned a trip to Rome a month ahead, so her list was built on average weather. Sixteen days before the trip the real forecast for Rome becomes available, and a notification offers to refresh the list. Three days before the trip she gets the notification "Rome in 3 days: you packed 2 of 7 items", and taps it to open the list.
 
 ## User flow
 
@@ -165,14 +165,13 @@ The `missing` entries of a packing list (AI section) get one optional field, `bo
 
 ## Server modules
 
-All modules live in the server's NestJS code of the Packing & Sharing domain, next to the Trips module of the AI section.
+All modules live in the server's NestJS code of the Packing & Sharing domain, next to the Trips module of the AI section. Together with Trips, the domain has four modules.
 
 | Module | Responsibility |
 |---|---|
 | `FriendsModule` | Friend requests by username, invite links, accepting, declining and removing. Owns `friendships` and `inviteLinks`. |
 | `LendingModule` | Opens and closes items for lending, returns a friend's lent items, creates and answers borrow requests, and checks the dates. Owns `lendingItems` and `borrowRequests`. |
-| `NotificationsModule` | Creates notifications from events, serves the list and the unread count. Owns `notifications`. |
-| `NotificationsScheduler` | A daily job (NestJS Schedule, 08:00 Israel time) that creates the trip reminders, the return reminders and the forecast notifications. |
+| `NotificationsModule` | Creates notifications from events, serves the list and the unread count. Owns `notifications`. Includes `NotificationsScheduler`, a daily job (NestJS Schedule, 08:00 Israel time) that creates the trip reminders, the return reminders and the forecast notifications. |
 | `TripsModule` (AI section) | Calls `LendingModule` to get friend suggestions for a missing entry, and to find the items the user has lent out during a trip. |
 
 Each module reads items straight from the `items` collection, read only. No module calls the code of another domain.
@@ -210,7 +209,7 @@ The screens follow the team design standards (docs/design-standards.md). Interac
 |---|---|---|
 | ![Borrow request](mockups/screen-borrow-request.png) | ![My items for lending](mockups/screen-my-lending.png) | ![Notifications](mockups/screen-notifications.png) |
 
-The mockups use the team's five product photos. An item without a real photo (the friend's jacket) is shown with a category icon.
+The screens follow scenario 2. Trips, Friends and Notifications show Noa's view on the morning three days before the Eilat trip, after Maya approved. A friend's closet and Borrow request show Noa's view when she sends the request, and "My items for lending" shows Maya's view before she approves it. The bell with the unread count is on the main screen of each tab (Trips, Friends, My items for lending); inner screens with a back button do not show it. The mockups use the team's five product photos, so the same photos stand for Noa's items and Maya's items. An item without a real photo (the denim jacket, the wool coat) is shown with a category icon.
 
 ## Server flows
 

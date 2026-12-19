@@ -151,18 +151,18 @@ const avatar = (c) => `<span class="avatar" aria-hidden="true">${c}</span>`;
 const sw = (on, l) => `<button class="switch" role="switch" aria-checked="${on}" aria-label="${l}"><i></i></button>`;
 const progress = (a, b) => `<div class="prog" role="img" aria-label="ארזת ${a} מתוך ${b}"><i style="width:${Math.round(100 * a / b)}%"></i></div>`;
 const jacketBox = `<span class="noimg" title="">${ic('jacket', 26)}</span>`;
-const lendRow = (k, name, sub, on) => `<div class="line">${k === 'jacket' ? jacketBox : img(k, 'thumb')}<div class="grow col"><span class="name">${name}</span><span class="sub">${sub}</span></div>${sw(on, 'פתוח להשאלה: ' + name)}</div>`;
+const lendRow = (k, name, sub, on, extra) => `<div class="line">${k === 'jacket' || k === 'coat' ? jacketBox : img(k, 'thumb')}<div class="grow col"><span class="name">${name}</span><span class="sub">${sub}</span>${extra || ''}</div>${sw(on, 'פתוח להשאלה: ' + name)}</div>`;
 const gcard = (k, name) => `<div class="gcard">${k === 'jacket' ? `<span class="gimg">${ic('jacket', 40)}</span>` : img(k, 'gimg')}<span class="name">${name}</span><button class="btn small">בקשה</button></div>`;
 const notif = (icon, text, time, unread) => `<div class="line notif"><span class="nicon">${ic(icon, 22)}</span><div class="grow col"><span style="font-size:16px;font-weight:${unread ? 700 : 400}">${text}</span><span class="sub">${time}</span></div>${unread ? '<i class="dot" aria-label="לא נקרא"></i>' : ''}</div>`;
 
 const screens = {
   'trips': `<div class="body">${head('הנסיעות שלי', bellBtn)}
     <div class="area"><h2>בקרוב</h2>
-      <div class="card"><div class="row between"><span class="name">${ic('pin', 18)}אילת, 24 עד 26 בדצמבר</span><span class="tag">בעוד 6 ימים</span></div>
+      <div class="card"><div class="row between"><span class="name">${ic('pin', 18)}אילת, 24 עד 26 בדצמבר</span><span class="tag">בעוד 3 ימים</span></div>
         <div class="row">${img('tee', 'thumb')}${img('shoes', 'thumb')}${img('dress', 'thumb')}<span class="sub">ועוד 2 פריטים</span></div>
         ${progress(2, 5)}<span class="sub">ארזת 2 מתוך 5</span></div>
-      <div class="card"><div class="row between"><span class="name">${ic('pin', 18)}ברלין, 12 עד 17 במרץ</span><span class="tag">לפי ממוצע</span></div>
-        <span class="sub">הרשימה מבוססת על ממוצע השנים האחרונות. כשתהיה תחזית, נעדכן אותך.</span>${progress(0, 7)}<span class="sub">ארזת 0 מתוך 7</span></div></div>
+      <div class="card"><div class="row between"><span class="name">${ic('pin', 18)}לונדון, 4 עד 8 בינואר</span><span class="tag">תחזית + ממוצע</span></div>
+        <span class="sub">תחזית ל־4 עד 6 בינואר, ממוצע של 3 שנים ל־7 ו־8.</span><button class="btn alt small" style="align-self:flex-start">${ic('refresh')}רענון עם התחזית</button>${progress(0, 7)}<span class="sub">ארזת 0 מתוך 7</span></div></div>
     <div class="area"><h2>עברו</h2>
       <div class="card tight"><div class="line"><div class="grow col"><span class="name">תל אביב, 3 עד 5 בנובמבר</span><span class="sub">ארזת 6 מתוך 6</span></div>${ic('fwd', 22)}</div></div></div>
   </div><div class="foot"><button class="btn">${ic('plus')}נסיעה חדשה</button></div>${navAt(3)}`,
@@ -170,13 +170,13 @@ const screens = {
   'friends': `<div class="body">${head('חברים', bellBtn)}
     <div class="row"><button class="btn">${ic('userplus')}הוספת חבר</button><button class="btn alt">${ic('link')}קישור הזמנה</button></div>
     <div class="area"><h2>בקשות</h2>
-      <div class="card"><div class="row">${avatar('ד')}<div class="grow col"><span class="name">דן</span><span class="sub"><bdi dir="ltr">@dan_levi</bdi> רוצה להיות חבר שלך</span></div></div>
+      <div class="card"><div class="row">${avatar('ש')}<div class="grow col"><span class="name">שירה</span><span class="sub"><bdi dir="ltr">@shira_m</bdi> רוצה להיות חברה שלך</span></div></div>
         <div class="row"><button class="btn">אישור</button><button class="btn alt">דחייה</button></div></div></div>
     <div class="area"><h2>החברים שלי</h2>
       <div class="card tight">
         <div class="line">${avatar('מ')}<div class="grow col"><span class="name">מאיה</span><span class="sub"><bdi dir="ltr">@maya_k</bdi> · 4 פריטים להשאלה</span></div>${ic('fwd', 22)}</div>
         <div class="line">${avatar('ר')}<div class="grow col"><span class="name">רותם</span><span class="sub"><bdi dir="ltr">@rotem9</bdi> · 2 פריטים להשאלה</span></div>${ic('fwd', 22)}</div>
-        <div class="line">${avatar('י')}<div class="grow col"><span class="name">יובל</span><span class="sub"><bdi dir="ltr">@yuval_s</bdi> · אין פריטים להשאלה</span></div>${ic('fwd', 22)}</div></div>
+        <div class="line">${avatar('ד')}<div class="grow col"><span class="name">דן</span><span class="sub"><bdi dir="ltr">@dan_levi</bdi> · אין פריטים להשאלה</span></div>${ic('fwd', 22)}</div></div>
       <span class="sub">מחכה לאישור: <bdi dir="ltr">@tal_b</bdi></span></div>
   </div>${navAt(4)}`,
 
@@ -189,7 +189,7 @@ const screens = {
   'borrow-request': `<div class="body"><div class="top"><button class="back" aria-label="חזרה">${ic('back', 22)}</button><h1>בקשת השאלה</h1></div>
     <div class="card"><div class="row">${jacketBox}<div class="grow col"><span class="name">ז׳קט ג׳ינס</span><span class="sub">של מאיה</span></div></div></div>
     <label class="label">מתי?<span class="field"><span>24 עד 26 בדצמבר · 3 ימים</span>${ic('calendar')}</span><span class="tag" style="align-self:flex-start">${ic('pin', 14)}מהנסיעה לאילת</span></label>
-    <label class="label">הודעה למאיה<span class="field area-msg"><span>תודה! אחזיר ביום ראשון.</span></span><span class="sub">24 מתוך 200 תווים</span></label>
+    <label class="label">הודעה למאיה<span class="field area-msg"><span>תודה! אחזיר ביום ראשון.</span></span><span class="sub">23 מתוך 200 תווים</span></label>
     <div class="card" style="background:#D7E9F4;border-color:#D7E9F4"><span class="sub" style="color:#2F5568">מאיה תקבל התראה ותענה. כשהיא תאשר, הז׳קט יופיע ברשימת האריזה שלך.</span></div>
   </div><div class="foot"><button class="btn">שליחת בקשה</button></div>`,
 
@@ -199,17 +199,17 @@ const screens = {
         <p class="sub" style="font-size:15px;color:#541A1A">״תודה! אחזיר ביום ראשון.״</p>
         <div class="row"><button class="btn">אישור</button><button class="btn alt">דחייה</button></div></div></div>
     <div class="area"><div class="row between"><h2>הפריטים שלי</h2><span class="sub">4 פתוחים</span></div>
-      <div class="card tight">${lendRow('jacket', 'ז׳קט ג׳ינס', 'פתוח לחברים', true)}${lendRow('dress', 'שמלת פולקה', 'פתוח לחברים', true)}${lendRow('neck', 'שרשרת לב', 'פתוח לחברים', true)}${lendRow('shoes', 'סניקרס זמש', 'מושאל לרותם עד 21.12', true)}${lendRow('tee', 'טישרט נייבי', 'פרטי', false)}</div></div>
+      <div class="card tight">${lendRow('jacket', 'ז׳קט ג׳ינס', 'פתוח לחברים', true)}${lendRow('dress', 'שמלת פולקה', 'פתוח לחברים', true)}${lendRow('neck', 'שרשרת לב', 'פתוח לחברים', true)}${lendRow('shoes', 'סניקרס זמש', 'מושאל לרותם עד 21.12', true, `<button class="btn alt small" style="align-self:flex-start;margin-top:6px;flex:none">${ic('check')}סימון הוחזר</button>`)}${lendRow('coat', 'מעיל צמר', 'פרטי', false)}</div></div>
   </div>${navAt(4)}`,
 
   'notifications': `<div class="body"><div class="top"><button class="back" aria-label="חזרה">${ic('back', 22)}</button><h1>התראות</h1></div>
     <div class="row between"><span class="sub">3 חדשות</span><button class="btn alt small" style="flex:none">סימון הכול כנקרא</button></div>
     <div class="card tight">
-      ${notif('hanger', 'נועה ביקשה להשאיל את ז׳קט הג׳ינס', 'לפני 5 דקות', true)}
+      ${notif('check', 'מאיה אישרה את ההשאלה של ז׳קט הג׳ינס', 'לפני 5 דקות', true)}
       ${notif('bag', 'אילת בעוד 3 ימים: ארזת 2 מתוך 5', 'היום, 08:00', true)}
-      ${notif('userplus', 'דן שלח לך בקשת חברות', 'היום, 07:12', true)}
-      ${notif('cloud', 'יש תחזית חדשה לברלין. לרענן את הרשימה?', 'אתמול', false)}
-      ${notif('check', 'מאיה אישרה את ההשאלה של הז׳קט', 'אתמול', false)}</div>
+      ${notif('userplus', 'שירה שלחה לך בקשת חברות', 'היום, 07:12', true)}
+      ${notif('link', 'דן הצטרף דרך קישור ההזמנה שלך', 'אתמול', false)}
+      ${notif('cloud', 'יש תחזית לחלק מהימים בלונדון. לרענן את הרשימה?', 'לפני יומיים', false)}</div>
   </div>${navAt(4)}`,
 };
 const only = new URLSearchParams(location.search).get('s');

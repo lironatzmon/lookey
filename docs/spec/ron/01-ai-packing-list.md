@@ -31,7 +31,7 @@ The list is built with **one AI call** that sends text only. Packing, editing an
 
 **Scenario 1: a weekend in Eilat.** Noa is going to Eilat with friends from Thursday 24 to Saturday 26 December. She taps "New trip", types "Eilat", picks the dates and the activities "Walking" and "Restaurants", and chooses "Backpack". The form already shows the forecast: 22° during the day and 12° in the evening. She taps "Make my packing list". A few seconds later she gets 5 items and a look for each of the 3 days: the navy t-shirt and grey trousers for walking, the polka dot dress with the heart necklace for dinner, and the green sneakers for all three days. The list also says "Evenings drop to 12°, and there is no light jacket in your closet". Under it, Lookey shows that her friend Maya has a denim jacket open for lending, and Noa sends a borrow request from the same screen.
 
-**Scenario 2: a trip that is still far away.** Dan is planning a work trip to Berlin in March, two months ahead. There is no forecast that far ahead, so Lookey uses the average weather of the same dates in the last three years and marks the list "Based on average weather". Dan saves the list. Ten days before the trip, he gets a notification that a real forecast is available. He opens the trip and taps "Refresh with the forecast". The items he already marked as packed stay in the list, and only the rest is rebuilt.
+**Scenario 2: a trip that is still far away.** Dan is planning a work trip to Berlin in March, two months ahead. There is no forecast that far ahead, so Lookey uses the average weather of the same dates in the last three years and marks the list "Based on average weather". Dan saves the list. Ten days before the trip, he gets a notification that a real forecast is available. He opens the trip and taps "Refresh with the forecast". This uses one of the trip's 3 new lists: the items he already marked as packed stay in the list, and only the rest is rebuilt with the real forecast.
 
 **Scenario 3: editing and the limits.** Maya gets a list for a beach week in Greece. She removes a shirt she does not like and adds her straw bag from the closet. Neither action calls the AI. The list also says "No swimwear in your closet", and since none of her friends has swimwear open for lending, it stays a reminder. She taps "Make a new list" twice to see other options. Each time the screen shows how many new lists are left for this trip.
 
@@ -61,7 +61,7 @@ The list is built with **one AI call** that sends text only. Packing, editing an
 | P-9 | For each missing entry, the system shows up to 2 matching items that friends have opened for lending, with a "Request to borrow" button. This search does not call the AI. |
 | P-10 | The user can mark items as packed, remove items, add items from the closet and swap items in a look. None of these actions calls the AI. |
 | P-11 | The user can make a new list up to 3 times per trip. Each new list is one AI call, and items marked as packed or added by hand are kept. |
-| P-12 | If some days of the trip used average weather and they come within 16 days, the user is notified that a forecast is available and can refresh the list (notification delivery is specified in SCRUM-27). |
+| P-12 | If some days of the trip used average weather and they come within 16 days, the user is notified that a forecast is available and can refresh the list (notification delivery is specified in SCRUM-27). A refresh is a new list (P-11): it uses one of the 3, with the same kept items. If no new lists are left, the trip shows the new forecast and the user can edit the list by hand. |
 | P-13 | If the AI service is unavailable or the quota is used up, the system still returns a basic list built by fixed rules, labeled as such. |
 | P-14 | If the closet has too few items to build complete looks for the trip, the system says so, shows what it could build and lists the missing categories. |
 
@@ -115,7 +115,7 @@ The historical weather data has rain amounts but no rain chance, so average days
 
 ## Server modules
 
-The feature lives in the server's **Trips module** (NestJS), owned by the Packing & Sharing domain. It reads closet items directly from the `items` collection and does not call the code of other domains.
+The feature lives in the server's **Trips module** (NestJS), owned by the Packing & Sharing domain. It reads closet items directly from the `items` collection and does not call the code of other domains. Everything about friends and lending comes from the `LendingModule` of the same domain (SCRUM-27), which is the one place that checks what a user may see; the Trips module never reads the sharing collections itself.
 
 | Sub-module | Responsibility |
 |---|---|
@@ -124,7 +124,7 @@ The feature lives in the server's **Trips module** (NestJS), owned by the Packin
 | `ClosetFilterService` | Reads the user's items from MongoDB and keeps only the ones that fit the trip's weather and activities (the deterministic filter before the AI). |
 | `PackingAiService` | Builds the prompt and the response schema, makes the single Gemini call, falls back to Gemma when the quota is used up, and validates the answer. |
 | `PackingRulesService` | Builds the basic list by fixed rules when the AI is not available (P-13). |
-| `BorrowSuggestionService` | Finds items that friends have opened for lending (`lendingItems`, SCRUM-27) and that match a missing entry. |
+| `BorrowSuggestionService` | Asks `LendingModule` (SCRUM-27) for the items that the user's friends have opened for lending, and keeps the ones that match a missing entry. |
 | `PackingListsRepository` | Reads and writes the `packingLists` collection. |
 
 The Gemini key is read from an environment variable by `PackingAiService` only. The weather service needs no key.
@@ -151,7 +151,7 @@ The team's chosen model is **Gemini 3.5 Flash Lite** on the free tier (15 reques
 
 Before the AI call, `ClosetFilterService` removes every item that cannot be used on this trip, with plain database queries:
 
-0. **Availability:** leave out items that the user has lent to a friend during the trip dates (approved borrow requests, SCRUM-27).
+0. **Availability:** leave out items that the user has lent to a friend during the trip dates (approved borrow requests, asked from `LendingModule`, SCRUM-27).
 1. **Weather:** keep an item only if its `weather` values overlap the trip's weather tags. Accessories and bags with no weather values are kept.
 2. **Activities:** keep an item only if its `formality` fits at least one planned activity:
 
@@ -229,7 +229,7 @@ POST /trips  { destination, startDate, endDate, activities, bagSize }
 PATCH, POST, DELETE /trips/:id/items...
   10. Update the saved list directly in MongoDB (no AI)
 
-POST /trips/:id/regenerate
+POST /trips/:id/regenerate          ("Make a new list" and "Refresh with the forecast")
   11. If regenerationsLeft = 0 -> 429
   12. Steps 5-9 again, keeping packed and user-added items; regenerationsLeft - 1
 ```
@@ -263,7 +263,7 @@ All endpoints require a valid JWT (`Authorization: Bearer <token>`). The server 
 | POST | `/trips/:id/items` | `{ itemId }` (an item from the closet) | the updated `PackingList` | 404 item not in closet |
 | DELETE | `/trips/:id/items/:itemId` | | the updated `PackingList` (the item is also removed from the looks) | 404 |
 | PUT | `/trips/:id/looks/:day` | `{ itemIds }` | the updated `PackingList` | 400 item not in the list |
-| POST | `/trips/:id/regenerate` | | the new `PackingList` | 429 no new lists left |
+| POST | `/trips/:id/regenerate` | | the new `PackingList`, with fresh weather. Used by "Make a new list" and by "Refresh with the forecast" | 429 no new lists left |
 | DELETE | `/trips/:id` | | `204` | 404 |
 
 The borrow request itself (`POST /borrow-requests`) and the trip notifications are specified in the sharing and notifications section (SCRUM-27).
@@ -274,7 +274,7 @@ The packing list follows the team's main cost principle: the AI tags each item o
 
 - **Text only.** The request sends short lines of stored tags, never images. With up to 80 items, a request is about 2,500 tokens in and 600 tokens out.
 - **One call per list.** Weather, filtering, friend suggestions and every edit run without the AI.
-- **A hard limit per trip.** One list plus at most 3 new lists, so a trip costs at most 4 calls.
+- **A hard limit per trip.** One list plus at most 3 new lists (a refresh with the forecast counts as a new list), so a trip costs at most 4 calls.
 - **Budget.** A user plans a few trips a year, so the 500 requests per day of the free tier are far more than the feature needs during development and the demo. Each team member uses a separate API key, so the quotas do not collide.
 
 ## Data source
@@ -315,6 +315,7 @@ This feature does not train or fine-tune any model, so it needs no dataset. It u
 | A cold day and a warm layer in the closet | that day's look includes the warm layer |
 | Gemini quota used up and fallback fails | `listSource` is `rules`, every day has a look when the closet allows it |
 | A fourth "Make a new list" for the same trip | 429, the current list stays unchanged |
+| "Refresh with the forecast" after 1 new list was used | the list is rebuilt with `source` `forecast` for those days, packed items stay, `regenerationsLeft` goes from 2 to 1 |
 | Marking an item as packed, removing an item, adding an item | no AI call is made (checked in the server log) |
 | A friend has a denim jacket open for lending and the list is missing a light jacket | the jacket appears as a suggestion under the missing entry |
 

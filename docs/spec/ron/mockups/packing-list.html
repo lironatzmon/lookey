@@ -58,6 +58,9 @@ h2{font-size:22px;font-weight:700}
 .line+.line{border-top:1px solid #EFE2D6}
 .thumb{width:52px;height:60px;padding:4px;object-fit:contain;border-radius:14px;border:1px solid #EFE2D6;flex-shrink:0;display:block}
 .noimg{width:52px;height:60px;border-radius:14px;border:1.5px dashed #DCC3AA;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:#FFF8F0}
+.remove{width:44px;height:44px;display:flex;align-items:center;justify-content:center;flex-shrink:0;border-radius:50%}
+.remove svg{stroke:#8A6658}
+.summary{font-size:15px;color:#541A1A;line-height:1.35}
 .check{width:44px;height:44px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .check i{width:26px;height:26px;border-radius:50%;border:1.5px solid #8A6658;display:flex;align-items:center;justify-content:center}
 .check svg{stroke:#FFFFFF;stroke-width:2.2;visibility:hidden}
@@ -98,7 +101,7 @@ const P = {
   hanger: '<path d="M12 7a2 2 0 1 1 2-2c0 1.500-2 2-2 3.500L3 15v2h18v-2z"/>', star: '<path d="m12 3 2.700 5.600 6.100.9-4.400 4.300 1 6.100-5.400-2.900-5.400 2.900 1-6.100-4.400-4.300 6.100-.9z"/>',
   swap: '<path d="M4 8h14l-3.500-3.500M20 16H6l3.500 3.500"/>', refresh: '<path d="M20 11a8 8 0 0 0-14.500-4.500L4 8M4 4v4h4M4 13a8 8 0 0 0 14.500 4.500L20 16M20 20v-4h-4"/>',
   closet: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 3v18M10 11v2M14 11v2"/>', person: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.500-4 4.500-6 8-6s6.500 2 8 6"/>',
-  plus: '<path d="M12 5v14M5 12h14"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M7 7l10 10M17 7 7 17"/>',
 };
 const ic = (n, s) => `<svg width="${s || 20}" height="${s || 20}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
 const IT = {
@@ -111,7 +114,7 @@ const header = (t) => `<div class="top"><button class="back" aria-label="חזר�
 const nav = `<nav class="nav" aria-label="ראשי"><button aria-label="ארון">${ic('closet', 24)}</button><button aria-label="לוקים">${ic('hanger', 24)}</button><button class="add" aria-label="הוספת פריט">${ic('plus', 26)}</button><button aria-label="לוח שנה" aria-current="page">${ic('calendar', 24)}</button><button aria-label="פרופיל">${ic('person', 24)}</button></nav>`;
 const chips = (l, on) => `<div class="chips">${l.map((t) => `<button class="chip" aria-pressed="${on.includes(t)}">${t}</button>`).join('')}</div>`;
 const day = (d, i, max, min) => `<div class="day"><div class="row between"><span>${d}</span>${ic(i)}</div><b>${max}°</b><span>${min}° בערב</span></div>`;
-const pack = (k, why, on) => `<div class="line">${img(k, 'thumb')}<div class="grow col"><span class="name">${IT[k][2]}${ic(IT[k][4], 16)}</span><span class="sub">${why}</span></div><button class="check" role="checkbox" aria-checked="${on}" aria-label="נארז: ${IT[k][2]}"><i>${ic('check', 16)}</i></button></div>`;
+const pack = (k, why, on) => `<div class="line">${img(k, 'thumb')}<div class="grow col"><span class="name">${IT[k][2]}${ic(IT[k][4], 16)}</span><span class="sub">${why}</span></div><button class="remove" aria-label="הסרה מהרשימה: ${IT[k][2]}">${ic('x', 18)}</button><button class="check" role="checkbox" aria-checked="${on}" aria-label="נארז: ${IT[k][2]}"><i>${ic('check', 16)}</i></button></div>`;
 const look = (ks) => `<div class="look">${ks.map((k) => `<div>${img(k)}<span>${IT[k][3]}${ic(IT[k][4], 15)}</span></div>`).join('')}</div>`;
 
 const LOOKS = [
@@ -133,8 +136,10 @@ const screens = {
 
   'packing-list': `<div class="body">${header('אילת, 3 ימים')}
     <div class="stats"><div class="stat"><div class="row between"><b>5</b>${ic('hanger')}</div>פריטים</div><div class="stat"><div class="row between"><b>3</b>${ic('star')}</div>לוקים</div><div class="stat"><div class="row between"><b>22°</b>${ic('sun')}</div>12° בערב</div></div>
+    <p class="summary">5 פריטים שמתחברים ל־3 לוקים ונכנסים לתיק גב. חסר רק ז׳קט קליל לערבים.</p>
     <div class="area"><div class="row between"><h2>מה לארוז</h2><span class="sub">ארזת 2 מתוך 5</span></div>
-      <div class="card tight">${pack('shoes', 'לכל הימים', true)}${pack('tee', 'טיולים בחמישי ובשבת', true)}${pack('pants', 'טיולים וערב קריר', false)}${pack('dress', 'ארוחת ערב בשישי', false)}${pack('neck', 'עם השמלה או הטישרט', false)}</div></div>
+      <div class="card tight">${pack('shoes', 'לכל הימים', true)}${pack('tee', 'טיולים בחמישי ובשבת', true)}${pack('pants', 'טיולים וערב קריר', false)}${pack('dress', 'ארוחת ערב בשישי', false)}${pack('neck', 'עם השמלה או הטישרט', false)}</div>
+      <button class="btn alt">${ic('plus')}הוספה מהארון</button></div>
     <div class="area"><h2>חסר לנסיעה</h2>
       <div class="missing"><div class="col"><span class="name">ז׳קט קליל לערב${ic('jacket', 16)}</span><span class="sub">בערב יורד ל־12°, ואין בארון שכבה קלה.</span></div>
         <div class="friend"><span class="noimg">${ic('jacket', 26)}</span><div class="grow col"><span class="name">ז׳קט ג׳ינס של מאיה</span><span class="sub">פתוח להשאלה</span></div><button class="btn small">לבקש</button></div></div></div>

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lookey – סינון, אופציה ב'</title>
+<meta name="claude:search" content="Option B of a filter screen for a smart closet app in Hebrew: a full page with removable active filter chips, icon tiles for categories and weather, color dots, style chips, a missing-photo toggle and a live preview of matching item photos above the results button. Warm cream, brown and light blue palette.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#EFE2D6;display:flex;justify-content:center;padding:32px 0}
+*{box-sizing:border-box}button,input{font-family:inherit}button{cursor:pointer}
+.phone{width:390px;height:844px;display:flex;flex-direction:column;background:#FFF8F0;color:#541A1A;font-family:Calibri, Carlito, 'Segoe UI', Arial, sans-serif;overflow:hidden}
+.head{padding:24px 20px 12px;display:flex;flex-direction:column;gap:14px;border-bottom:1px solid #EFE2D6}
+.top{display:flex;align-items:center;justify-content:space-between}
+.titles{display:flex;flex-direction:column;gap:2px}.titles h1{margin:0;font-size:32px;font-weight:700;color:#946D6D}.sub{font-size:15px;color:#6E4A40}
+.back{width:44px;height:44px;border-radius:50%;border:none;background:#D7E9F4;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.active{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:0 20px;min-height:40px;align-items:center}
+.achip{height:40px;padding:0 10px 0 14px;border-radius:20px;border:none;background:#541A1A;color:#FFFFFF;font-size:15px;font-weight:700;display:inline-flex;align-items:center;gap:6px;flex-shrink:0;white-space:nowrap}
+.none{font-size:15px;color:#6E4A40}
+.clearall{height:40px;border:none;background:none;font-size:15px;font-weight:700;color:#541A1A;text-decoration:underline;text-decoration-color:#DCC3AA;text-underline-offset:4px;flex-shrink:0;white-space:nowrap;padding:0 4px}
+.body{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:22px;scrollbar-width:none}
+.body>*{flex-shrink:0}
+.sec{display:flex;flex-direction:column;gap:10px}
+.sechead{display:flex;justify-content:space-between;align-items:baseline}
+.over{font-size:13px;font-weight:700;letter-spacing:1px;color:#541A1A}
+.cnt{font-size:13px;color:#6E4A40}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tile{height:72px;border-radius:16px;border:1.5px solid #EFE2D6;background:#FFFFFF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:0}
+.tile span{font-size:13px;font-weight:700;color:#541A1A}
+.tile[aria-pressed="true"]{border:2px solid #541A1A;background:#D7E9F4}
+.tile[aria-pressed="true"] span{color:#2F5568}
+.tile.big{height:84px}
+.dots{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:4px 20px}
+.cdot{border:none;background:none;padding:0;min-width:48px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+.cdot span{width:34px;height:34px;border-radius:50%;border:1.5px solid #DCC3AA}
+.cdot small{font-size:13px;color:#6E4A40}
+.cdot[aria-pressed="true"] span{box-shadow:0 0 0 3px #FFF8F0,0 0 0 5px #541A1A}
+.cdot[aria-pressed="true"] small{color:#541A1A;font-weight:700}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:#FFFFFF;border:1.5px solid #EFE2D6;border-radius:16px;padding:4px}
+.seg button{height:44px;border:none;border-radius:12px;background:none;font-size:14px;font-weight:700;color:#541A1A;padding:0 2px}
+.seg button[aria-pressed="true"]{background:#541A1A;color:#FFFFFF}
+.tog{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#FFFFFF;border:1.5px solid #EFE2D6;border-radius:16px;padding:12px 16px;cursor:pointer;min-height:64px}
+.tl{display:flex;align-items:center;gap:10px}.tl>span{display:flex;flex-direction:column;gap:2px}.tl b{font-size:15px}.tl small{font-size:13px;color:#6E4A40}
+.tog input{position:absolute;opacity:0;width:1px;height:1px}
+.tog i{position:relative;width:48px;height:28px;border-radius:14px;background:#EFE2D6;flex-shrink:0;transition:background .2s}
+.tog i::after{content:"";position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 3px #541A1A33;transition:right .2s}
+.tog input:checked+i{background:#946D6D}.tog input:checked+i::after{right:23px}
+.foot{padding:12px 20px 20px;border-top:1px solid #EFE2D6;background:#FFFFFF;border-radius:28px 28px 0 0;box-shadow:0 -10px 24px #541A1A0F;display:flex;flex-direction:column;gap:12px}
+.preview{display:flex;align-items:center;justify-content:space-between}
+.thumbs{display:flex}.thumbs>*:last-child{margin-left:0 !important}
+.thumbs img{width:44px;height:44px;border-radius:50%;object-fit:contain;border:2px solid #FFFFFF;margin-left:-10px;box-shadow:0 2px 6px #541A1A1F;padding:3px}
+.thumbs .ph{width:44px;height:44px;border-radius:50%;border:1.5px dashed #DCC3AA;background:#FFF8F0;margin-left:-10px;display:flex;align-items:center;justify-content:center}
+.ptext{font-size:15px;color:#6E4A40}.ptext b{color:#541A1A}
+.show{height:52px;border-radius:14px;border:none;background:#541A1A;color:#FFFFFF;font-size:16px;font-weight:700;width:100%}
+</style></head><body>
+<div class="phone" id="screen-filter" dir="rtl">
+<div class="head">
+<div class="top"><div class="titles"><h1>סינון</h1><span class="sub">מה מחפשים בארון?</span></div><button class="back" aria-label="חזרה לכל הפריטים"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#541A1A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"></path></svg></button></div>
+<div class="active" id="active"></div>
+</div>
+<div class="body">
+<div class="sec"><div class="sechead"><span class="over">קטגוריה</span><span class="cnt" data-c="cat"></span></div>
+<div class="tiles"><button class="tile" data-g="cat" data-k="top" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#946D6D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8l5 3.5-2.5 3.5-2-1.5V21H7.5V8.5l-2 1.5L3 6.5z"></path><path d="M9.5 3c.5 1.5 4.5 1.5 5 0"></path></svg><span>חולצות</span></button><button class="tile" data-g="cat" data-k="bottom" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#946D6D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10l1.5 18h-4.5L12 9l-2 12H5.5z"></path><path d="M7 6h10"></path></svg><span>מכנסיים</span></button><button class="tile" data-g="cat" data-k="dress" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#946D6D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2v3.5L8 9h8l-1.5-3.5V2"></path><path d="M8 9 4.5 21h15L16 9"></path></svg><span>שמלות</span></button><button class="tile" data-g="cat" data-k="outerwear" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#946D6D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 6v15h5v-9M16 3l4 3v15h-5v-9"></path><path d="M8 3l4 5 4-5M12 8v13"></path></svg><span>מעילים</span></button><button class="tile" data-g="cat" data-k="swimwear" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#946D6D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3c0 2.5 1.8 4 4 4s4-1.5 4-4V3"></path><path d="M8 6c-1.5 3-1.5 9 1 15h6c2.5-6 2.5-12 1-15"></path><path d="M9 17c1 1 5 1 6 0"></path></svg><span>בגדי ים</span></button><button class="tile" data-g="cat" data-k="shoes" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#946D6D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15V9h5l2 3h7c2 0 4 1 4 3v2H3z"></path><path d="M3 17h18"></path></svg><span>נעליים</span></button><button class="tile" data-g="cat" data-k="bag" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#946D6D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 13H6.2z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg><span>תיקים</span></button><button class="tile" data-g="cat" data-k="accessory" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#946D6D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3c0 6 3 9 7 10 4-1 7-4 7-10"></path><path d="M12 21s-3.5-2.2-3.5-4.6A1.9 1.9 0 0 1 12 15.3a1.9 1.9 0 0 1 3.5 1.1C15.5 18.8 12 21 12 21z"></path></svg><span>תכשיטים</span></button></div></div>
+<div class="sec"><div class="sechead"><span class="over">מזג אוויר</span><span class="cnt" data-c="weather"></span></div>
+<div class="tiles"><button class="tile big" data-g="weather" data-k="hot" aria-pressed="false"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#C98A2E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg><span>חם</span></button><button class="tile big" data-g="weather" data-k="mild" aria-pressed="false"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#946D6D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4v1.5M3.5 9H5M4.8 5.8l1 1M12 6.5A3.5 3.5 0 0 0 5.2 9.6"></path><path d="M8 19h9a4 4 0 0 0 0-8 5 5 0 0 0-9.6 1.5A3.3 3.3 0 0 0 8 19z"></path></svg><span>נעים</span></button><button class="tile big" data-g="weather" data-k="cold" aria-pressed="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#946D6D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M4 7l16 10M20 7 4 17"></path><path d="m9 3 3 2 3-2M9 21l3-2 3 2"></path></svg><span>קר</span></button><button class="tile big" data-g="weather" data-k="rain" aria-pressed="false"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#946D6D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 15h10a4 4 0 0 0 0-8 5 5 0 0 0-9.6 1.5A3.3 3.3 0 0 0 7 15z"></path><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"></path></svg><span>גשום</span></button></div></div>
+<div class="sec"><div class="sechead"><span class="over">צבע</span><span class="cnt" data-c="color"></span></div>
+<div class="dots"><button class="cdot" data-g="color" data-k="black" aria-pressed="false" aria-label="שחור"><span style="background:#1E1A1A"></span><small>שחור</small></button><button class="cdot" data-g="color" data-k="white" aria-pressed="false" aria-label="לבן"><span style="background:#FFFFFF"></span><small>לבן</small></button><button class="cdot" data-g="color" data-k="grey" aria-pressed="false" aria-label="אפור"><span style="background:#9A9A9A"></span><small>אפור</small></button><button class="cdot" data-g="color" data-k="navy" aria-pressed="false" aria-label="נייבי"><span style="background:#1F2A44"></span><small>נייבי</small></button><button class="cdot" data-g="color" data-k="beige" aria-pressed="false" aria-label="בז'"><span style="background:#D9C3A5"></span><small>בז'</small></button><button class="cdot" data-g="color" data-k="green" aria-pressed="false" aria-label="ירוק"><span style="background:#6B7046"></span><small>ירוק</small></button><button class="cdot" data-g="color" data-k="red" aria-pressed="false" aria-label="אדום"><span style="background:#B23A3A"></span><small>אדום</small></button><button class="cdot" data-g="color" data-k="gold" aria-pressed="false" aria-label="זהב"><span style="background:#D4AF37"></span><small>זהב</small></button></div></div>
+<div class="sec"><div class="sechead"><span class="over">סגנון</span><span class="cnt" data-c="formality"></span></div>
+<div class="seg"><button data-g="formality" data-k="casual" aria-pressed="false">יומיומי</button><button data-g="formality" data-k="smart-casual" aria-pressed="false">חצי אלגנטי</button><button data-g="formality" data-k="formal" aria-pressed="false">אלגנטי</button><button data-g="formality" data-k="sport" aria-pressed="false">ספורטיבי</button></div></div>
+<label class="tog"><span class="tl"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#946D6D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="9" cy="10" r="2"></circle><path d="m21 16-5-5-9 9"></path></svg><span><b>רק פריטים בלי תמונה</b><small>בגדים שנוספו מטקסט ומחכים לתמונה</small></span></span><input type="checkbox" id="miss"><i aria-hidden="true"></i></label>
+</div>
+<div class="foot">
+<div class="preview"><span class="ptext" id="ptext"></span><span class="thumbs" id="thumbs"></span></div>
+<button class="show" id="show">הצגת הפריטים</button>
+</div>
+</div>
+<script>
+{
+const L={'top': 'חולצות', 'bottom': 'מכנסיים', 'dress': 'שמלות', 'outerwear': 'מעילים', 'swimwear': 'בגדי ים', 'shoes': 'נעליים', 'bag': 'תיקים', 'accessory': 'תכשיטים', 'hot': 'חם', 'mild': 'נעים', 'cold': 'קר', 'rain': 'גשום', 'black': 'שחור', 'white': 'לבן', 'grey': 'אפור', 'navy': 'נייבי', 'beige': "בז'", 'green': 'ירוק', 'red': 'אדום', 'gold': 'זהב', 'casual': 'יומיומי', 'smart-casual': 'חצי אלגנטי', 'formal': 'אלגנטי', 'sport': 'ספורטיבי'};
+const data=[{img:'tee.png',bg:'#FFFFFF',cat:'top',color:'navy',weather:['hot','mild'],formality:'casual',miss:0},{img:'greypants.webp',bg:'#F1F1F1',cat:'bottom',color:'grey',weather:['mild','cold'],formality:'smart-casual',miss:0},{img:'dotdress.webp',bg:'#BBBBBB',cat:'dress',color:'white',weather:['hot'],formality:'smart-casual',miss:0},{img:'sneakers.webp',bg:'#EDEBE7',cat:'shoes',color:'green',weather:['hot','mild'],formality:'casual',miss:0},{img:null,cat:'outerwear',color:'grey',weather:['cold','rain'],formality:'casual',miss:1},{img:'necklace.png',bg:'#FFFFFF',cat:'accessory',color:'gold',weather:['hot','mild','cold','rain'],formality:'casual',miss:0}];
+const X='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>';
+const IM='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#946D6D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="9" cy="10" r="2"></circle><path d="m21 16-5-5-9 9"></path></svg>';
+const btns=[...document.querySelectorAll('[data-g]')],miss=document.getElementById('miss');
+const sel=g=>btns.filter(b=>b.dataset.g===g&&b.getAttribute('aria-pressed')==='true').map(b=>b.dataset.k);
+const upd=()=>{
+ const c=sel('cat'),co=sel('color'),w=sel('weather'),f=sel('formality'),m=miss.checked;
+ const res=data.filter(d=>(!c.length||c.includes(d.cat))&&(!co.length||co.includes(d.color))&&(!w.length||d.weather.some(x=>w.includes(x)))&&(!f.length||f.includes(d.formality))&&(!m||d.miss));
+ const on=btns.filter(b=>b.getAttribute('aria-pressed')==='true');
+ const a=document.getElementById('active');
+ a.innerHTML=(on.length||m)?on.map(b=>'<button class="achip" data-rm="'+b.dataset.g+':'+b.dataset.k+'" aria-label="הסרת '+L[b.dataset.k]+'">'+L[b.dataset.k]+X+'</button>').join('')+(m?'<button class="achip" data-rm="miss" aria-label="הסרת בלי תמונה">בלי תמונה'+X+'</button>':'')+'<button class="clearall" id="clr">ניקוי הכל</button>':'<span class="none">עוד לא נבחר סינון, מוצגים כל הפריטים</span>';
+ a.querySelectorAll('[data-rm]').forEach(x=>x.addEventListener('click',()=>{if(x.dataset.rm==='miss')miss.checked=false;else{const[g,k]=x.dataset.rm.split(':');btns.find(b=>b.dataset.g===g&&b.dataset.k===k).setAttribute('aria-pressed','false')}upd()}));
+ const clr=document.getElementById('clr');if(clr)clr.addEventListener('click',()=>{btns.forEach(b=>b.setAttribute('aria-pressed','false'));miss.checked=false;upd()});
+ document.querySelectorAll('[data-c]').forEach(s=>{const n=sel(s.dataset.c).length;s.textContent=n?('נבחרו '+n):''});
+ document.getElementById('thumbs').innerHTML=res.slice(0,4).map(d=>d.img?'<img src="assets/'+d.img+'" alt="" style="background:'+d.bg+'">':'<span class="ph">'+IM+'</span>').join('');
+ document.getElementById('ptext').innerHTML=res.length?('<b>'+res.length+'</b> פריטים מתאימים'):'אין פריטים מתאימים';
+ const s=document.getElementById('show');s.textContent=res.length?('הצגת '+(res.length===1?'פריט אחד':res.length+' פריטים')):'נסו להסיר סינון';s.disabled=!res.length;s.style.opacity=res.length?1:.5;
+};
+btns.forEach(b=>b.addEventListener('click',()=>{b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');upd()}));
+miss.addEventListener('change',upd);upd();
+}
+</script>
+</body></html>

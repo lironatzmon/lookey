@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lookey – רשימת אריזה חכמה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+/* Tokens and components: docs/design-standards.md */
+*{box-sizing:border-box}
+body{margin:0;background:#EFE2D6;display:flex;flex-wrap:wrap;gap:32px;justify-content:center;padding:32px 0}
+body.one{padding:0;gap:0;background:#FFF8F0;direction:ltr;justify-content:flex-start;align-items:flex-start}
+body.one .phone{height:auto;min-height:844px}body.one .body{overflow:visible}body.one .nav{position:relative}
+body.one .phone{display:none}body.one .phone.show{display:flex}
+button,input{font-family:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+h1,h2,p{margin:0}
+svg{flex-shrink:0;fill:none;stroke:#946D6D;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
+:focus-visible{outline:2.5px solid #541A1A;outline-offset:2px}
+.phone{direction:rtl;width:390px;height:844px;display:flex;flex-direction:column;background:#FFF8F0;color:#541A1A;font-family:Calibri,Carlito,'Segoe UI',Arial,sans-serif;overflow:hidden}
+.body{flex:1;overflow-y:auto;scrollbar-width:none;padding:28px 20px 20px;display:flex;flex-direction:column;gap:20px}
+.body>*{flex-shrink:0}
+.top{display:flex;align-items:center;gap:12px}
+.back{width:44px;height:44px;border-radius:50%;border:1.5px solid #DCC3AA;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+h1{font-size:32px;font-weight:700;color:#946D6D;line-height:1.2;flex:1}
+h2{font-size:22px;font-weight:700}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.grow{flex:1;min-width:0}
+.col{display:flex;flex-direction:column}
+.area{display:flex;flex-direction:column;gap:12px}
+.sub{font-size:13px;color:#6E4A40}
+.name{display:flex;align-items:center;gap:6px;font-size:16px;font-weight:700}
+.label{font-size:16px;font-weight:700;display:flex;flex-direction:column;gap:6px}
+.field{display:flex;align-items:center;gap:10px;height:48px;padding:0 16px;border-radius:16px;background:#FFFFFF80;border:1.5px solid #DCC3AA;font-size:16px;font-weight:400}
+.field span{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{height:40px;padding:0 18px;border-radius:20px;font-size:15px;font-weight:700;white-space:nowrap;border:1.5px solid #DCC3AA}
+.chip[aria-pressed="true"]{background:#541A1A;border-color:#541A1A;color:#FFF8F0}
+.card{background:#FFFFFF;border:1.5px solid #EFE2D6;border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.card.tight{border-radius:20px;padding:4px 16px;gap:0}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:1px;color:#946D6D}
+.tag{font-size:13px;font-weight:700;color:#2F5568;background:#D7E9F4;padding:4px 10px;border-radius:12px;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.tag svg{stroke:#2F5568}
+.days{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.day{background:#D7E9F4;border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;font-size:13px}
+.day b{font-size:24px;color:#946D6D;line-height:1.2}
+.btn{min-height:44px;width:100%;border-radius:14px;background:#541A1A;color:#FFFFFF;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn svg{stroke:#FFFFFF}
+.btn.alt{background:transparent;color:#541A1A;border:1.5px solid #DCC3AA}
+.btn.alt svg{stroke:#946D6D}
+.btn.small{width:auto;padding:0 16px;font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:#D7E9F4;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:2px;font-size:13px}
+.stat b{font-size:24px;color:#946D6D;line-height:1.25}
+.line{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 0}
+.line+.line{border-top:1px solid #EFE2D6}
+.thumb{width:52px;height:60px;padding:4px;object-fit:contain;border-radius:14px;border:1px solid #EFE2D6;flex-shrink:0;display:block}
+.noimg{width:52px;height:60px;border-radius:14px;border:1.5px dashed #DCC3AA;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:#FFF8F0}
+.check{width:44px;height:44px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.check i{width:26px;height:26px;border-radius:50%;border:1.5px solid #8A6658;display:flex;align-items:center;justify-content:center}
+.check svg{stroke:#FFFFFF;stroke-width:2.2;visibility:hidden}
+.check[aria-checked="true"] i{background:#541A1A;border-color:#541A1A}
+.check[aria-checked="true"] svg{visibility:visible}
+.missing{background:#FFFFFF;border:1.5px dashed #DCC3AA;border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.friend{display:flex;align-items:center;gap:12px;background:#FFF8F0;border-radius:16px;padding:8px}
+.look{display:flex;gap:10px}
+.look div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px;font-weight:700}
+.look img{width:100%;height:110px;padding:6px;object-fit:contain;border-radius:16px;border:1px solid #EFE2D6;display:block}
+.look span{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tabs button{min-height:56px;border-radius:16px;border:1.5px solid #DCC3AA;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px}
+.tabs b{font-size:16px}
+.tabs [aria-pressed="true"]{background:#D7E9F4;border-color:#D7E9F4}
+.foot{flex-shrink:0;padding:12px 20px 14px;display:flex;flex-direction:column;gap:10px}
+.nav{flex-shrink:0;display:flex;justify-content:space-around;align-items:center;height:76px;padding:0 12px 10px;background:#FFFFFFCC;border-top:1.5px solid #DCC3AA;border-radius:28px 28px 0 0}
+.nav button{width:56px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center}
+.nav svg{stroke:#8A6658}
+.nav [aria-current]{background:#D7E9F4}.nav [aria-current] svg{stroke:#946D6D}
+.nav .add{height:56px;border-radius:50%;background:#946D6D;margin-top:-24px;box-shadow:0 0 0 6px #FFF8F0}
+.nav .add svg{stroke:#FFFFFF;stroke-width:2.2}
+</style>
+</head>
+<body>
+<script>
+const P = {
+  back: '<path d="m9 5 7 7-7 7"/>', pin: '<path d="M12 21c4-4.500 6.500-8 6.500-11a6.500 6.500 0 0 0-13 0c0 3 2.500 6.500 6.500 11z"/><circle cx="12" cy="10" r="2"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', check: '<path d="m5 12.500 4.500 4.500L19 7.500"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M2 12h2M20 12h2M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400"/>',
+  cloud: '<path d="M7 18a4.500 4.500 0 0 1 0-9 6 6 0 0 1 11.400 1.700A3.700 3.700 0 0 1 18 18z"/>',
+  moon: '<path d="M20 14.500A8 8 0 1 1 9.500 4a6.500 6.500 0 0 0 10.500 10.500z"/>',
+  shirt: '<path d="M8 3h8l5 3.500-2.500 3.500-2-1.500V21H7.500V8.500l-2 1.500L3 6.500z"/><path d="M9.500 3c.5 1.500 4.500 1.500 5 0"/>',
+  pants: '<path d="M7 3h10l1.500 18h-4.500L12 9l-2 12H5.500z"/><path d="M7 6h10"/>', shoe: '<path d="M3 15V9h5l2 3h7c2 0 4 1 4 3v2H3z"/><path d="M3 17h18"/>',
+  dress: '<path d="M9.500 2v3.500L8 9h8l-1.500-3.500V2"/><path d="M8 9 4.500 21h15L16 9"/>',
+  necklace: '<path d="M5 3c0 6 3 9 7 10 4-1 7-4 7-10"/><path d="M12 21s-3.500-2.200-3.500-4.600A1.900 1.900 0 0 1 12 15.300a1.900 1.900 0 0 1 3.500 1.100C15.500 18.800 12 21 12 21z"/>',
+  jacket: '<path d="M9 3 4 6v15h5.500V10M15 3l5 3v15h-5.500V10M9 3l3 5 3-5M12 8v13"/>',
+  hanger: '<path d="M12 7a2 2 0 1 1 2-2c0 1.500-2 2-2 3.500L3 15v2h18v-2z"/>', star: '<path d="m12 3 2.700 5.600 6.100.9-4.400 4.300 1 6.100-5.400-2.900-5.400 2.900 1-6.100-4.400-4.300 6.100-.9z"/>',
+  swap: '<path d="M4 8h14l-3.500-3.500M20 16H6l3.500 3.500"/>', refresh: '<path d="M20 11a8 8 0 0 0-14.500-4.500L4 8M4 4v4h4M4 13a8 8 0 0 0 14.500 4.500L20 16M20 20v-4h-4"/>',
+  closet: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 3v18M10 11v2M14 11v2"/>', person: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.500-4 4.500-6 8-6s6.500 2 8 6"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+};
+const ic = (n, s) => `<svg width="${s || 20}" height="${s || 20}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+const IT = {
+  tee: ['tee.png', '#FFFFFF', 'טישרט נייבי', 'טישרט', 'shirt'], pants: ['greypants.webp', '#F1F1F1', 'מכנס אפור', 'מכנס אפור', 'pants'],
+  shoes: ['sneakers.webp', '#EDEBE7', 'סניקרס זמש', 'סניקרס', 'shoe'], dress: ['dotdress.webp', '#BBBBBB', 'שמלת פולקה', 'שמלה', 'dress'],
+  neck: ['necklace.png', '#FFFFFF', 'שרשרת לב', 'שרשרת', 'necklace'],
+};
+const img = (k, cls) => `<img class="${cls || ''}" src="assets/${IT[k][0]}" alt="${IT[k][2]}" style="background:${IT[k][1]}">`;
+const header = (t) => `<div class="top"><button class="back" aria-label="חזרה">${ic('back', 22)}</button><h1>${t}</h1></div>`;
+const nav = `<nav class="nav" aria-label="ראשי"><button aria-label="ארון">${ic('closet', 24)}</button><button aria-label="לוקים">${ic('hanger', 24)}</button><button class="add" aria-label="הוספת פריט">${ic('plus', 26)}</button><button aria-label="לוח שנה" aria-current="page">${ic('calendar', 24)}</button><button aria-label="פרופיל">${ic('person', 24)}</button></nav>`;
+const chips = (l, on) => `<div class="chips">${l.map((t) => `<button class="chip" aria-pressed="${on.includes(t)}">${t}</button>`).join('')}</div>`;
+const day = (d, i, max, min) => `<div class="day"><div class="row between"><span>${d}</span>${ic(i)}</div><b>${max}°</b><span>${min}° בערב</span></div>`;
+const pack = (k, why, on) => `<div class="line">${img(k, 'thumb')}<div class="grow col"><span class="name">${IT[k][2]}${ic(IT[k][4], 16)}</span><span class="sub">${why}</span></div><button class="check" role="checkbox" aria-checked="${on}" aria-label="נארז: ${IT[k][2]}"><i>${ic('check', 16)}</i></button></div>`;
+const look = (ks) => `<div class="look">${ks.map((k) => `<div>${img(k)}<span>${IT[k][3]}${ic(IT[k][4], 15)}</span></div>`).join('')}</div>`;
+
+const LOOKS = [
+  { day: 'חמישי', date: 24, head: 'חמישי · טיולים', tag: '22° · בהיר', tagIcon: 'sun', items: ['tee', 'pants', 'shoes'], note: 'נוח להליכה ביום. את הסניקרס תלבשי בכל שלושת הימים.' },
+  { day: 'שישי', date: 25, head: 'שישי · מסעדה בערב', tag: '13° · בערב', tagIcon: 'moon', items: ['dress', 'shoes', 'neck'], note: 'השמלה והשרשרת לארוחת הערב, עם אותן סניקרס.' },
+  { day: 'שבת', date: 26, head: 'שבת · טיולים', tag: '21° · מעונן', tagIcon: 'cloud', items: ['tee', 'pants', 'shoes', 'neck'], note: 'אותם בגדים כמו ביום חמישי, עם השרשרת לשינוי קטן.' },
+];
+const lookCard = (n) => { const d = LOOKS[n]; return `<div class="row between"><span class="eyebrow">${d.head}</span><span class="tag">${ic(d.tagIcon, 15)}${d.tag}</span></div>${look(d.items)}<p class="sub">${d.note}</p><button class="btn alt">החלפת פריט${ic('swap')}</button>`; };
+const screens = {
+  'new-trip': `<div class="body">${header('נסיעה חדשה')}
+    <label class="label">לאן?<span class="field"><span>אילת, ישראל</span>${ic('pin')}</span></label>
+    <label class="label">מתי?<span class="field"><span>24 עד 26 בדצמבר · 3 ימים</span>${ic('calendar')}</span></label>
+    <div class="area"><h2>מה בתוכנית</h2>${chips(['טיולים', 'מסעדות', 'ים', 'עבודה', 'ספורט', 'אירוע אלגנטי'], ['טיולים', 'מסעדות'])}</div>
+    <div class="area"><h2>גודל התיק</h2>${chips(['תיק גב', 'טרולי', 'מזוודה גדולה'], ['תיק גב'])}</div>
+    <div class="card"><div class="row between"><span class="eyebrow">מזג האוויר באילת</span><span class="tag">תחזית</span></div>
+      <div class="days">${day('חמישי', 'sun', 22, 12)}${day('שישי', 'sun', 23, 13)}${day('שבת', 'cloud', 21, 12)}</div>
+      <p class="sub">הערבים קרירים, אז כדאי שכבה קלה.</p></div>
+  </div><div class="foot"><button class="btn">להכין רשימת אריזה</button></div>`,
+
+  'packing-list': `<div class="body">${header('אילת, 3 ימים')}
+    <div class="stats"><div class="stat"><div class="row between"><b>5</b>${ic('hanger')}</div>פריטים</div><div class="stat"><div class="row between"><b>3</b>${ic('star')}</div>לוקים</div><div class="stat"><div class="row between"><b>22°</b>${ic('sun')}</div>12° בערב</div></div>
+    <div class="area"><div class="row between"><h2>מה לארוז</h2><span class="sub">ארזת 2 מתוך 5</span></div>
+      <div class="card tight">${pack('shoes', 'לכל הימים', true)}${pack('tee', 'טיולים בחמישי ובשבת', true)}${pack('pants', 'טיולים וערב קריר', false)}${pack('dress', 'ארוחת ערב בשישי', false)}${pack('neck', 'עם השמלה או הטישרט', false)}</div></div>
+    <div class="area"><h2>חסר לנסיעה</h2>
+      <div class="missing"><div class="col"><span class="name">ז׳קט קליל לערב${ic('jacket', 16)}</span><span class="sub">בערב יורד ל־12°, ואין בארון שכבה קלה.</span></div>
+        <div class="friend"><span class="noimg">${ic('jacket', 26)}</span><div class="grow col"><span class="name">ז׳קט ג׳ינס של מאיה</span><span class="sub">פתוח להשאלה</span></div><button class="btn small">לבקש</button></div></div></div>
+    <div class="row"><button class="btn">לוקים לכל יום${ic('star')}</button><button class="btn alt">רשימה חדשה (3)${ic('refresh')}</button></div>
+  </div>${nav}`,
+
+  'trip-looks': `<div class="body">${header('לוקים לנסיעה')}
+    <div class="tabs">${LOOKS.map((d, n) => `<button aria-pressed="${n === 0}" data-day="${n}">${d.day}<b>${d.date}</b></button>`).join('')}</div>
+    <div class="card" id="lookcard">${lookCard(0)}</div>
+    <div class="card"><div class="row between"><span class="eyebrow">ז׳קט לערב</span><span class="tag">חסר בארון</span></div>
+      <p class="sub">בערב יורד ל־12°. הז׳קט של מאיה יתאים לכל שלושת הלוקים, אם היא תאשר.</p><button class="btn alt">לבקש את הז׳קט של מאיה${ic('jacket')}</button></div>
+  </div>${nav}`,
+};
+const only = new URLSearchParams(location.search).get('s');
+if (only) document.body.classList.add('one');
+document.body.insertAdjacentHTML('beforeend', Object.entries(screens).map(([id, h]) => `<section class="phone ${id === only ? 'show' : ''}" aria-label="${id}">${h}</section>`).join(''));
+document.body.addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.hasAttribute('aria-checked')) {
+    b.setAttribute('aria-checked', b.getAttribute('aria-checked') !== 'true');
+    const s = b.closest('.phone').querySelector('.area .sub');
+    s.textContent = `ארזת ${b.closest('.card').querySelectorAll('[aria-checked="true"]').length} מתוך 5`;
+  } else if (b.dataset.day) {
+    b.parentElement.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b));
+    b.closest('.phone').querySelector('#lookcard').innerHTML = lookCard(+b.dataset.day);
+  } else if (b.matches('.chip, .tabs button')) {
+    if (b.closest('.tabs') || b.closest('.area').querySelector('h2').textContent === 'גודל התיק') b.parentElement.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b));
+    else b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true');
+  }
+});
+</script>
+</body>
+</html>

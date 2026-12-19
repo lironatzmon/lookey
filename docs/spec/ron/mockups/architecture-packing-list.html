@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Smart packing list: architecture</title>
+<link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#FFF8F0;font-family:Calibri,Carlito,Arial,sans-serif;color:#541A1A}
+#d{width:1100px;padding:28px 32px 32px;background:#FFF8F0}
+h1{margin:0 0 4px;font-size:26px;color:#946D6D}
+.sub{margin:0 0 20px;font-size:15px;color:#6E4A40}
+.cols{display:grid;grid-template-columns:230px 60px 330px 60px 330px}
+.cols>div{padding-top:10px}
+.head{height:31px;font-size:13px;font-weight:700;letter-spacing:1px;color:#6E4A40;text-transform:uppercase;padding:0 0 8px}
+.box{background:#FFFFFF;border:1.5px solid #EFE2D6;border-radius:16px;padding:10px 14px;margin:0 0 12px;height:76px;display:flex;flex-direction:column;justify-content:center}
+.box b{font-size:16px}
+.box span{font-size:13px;color:#6E4A40}
+.ext{background:#D7E9F4;border-color:#D7E9F4}
+.ext span{color:#2F5568}
+.db{border:2px solid #541A1A}
+.arr{display:flex;flex-direction:column}
+.arr div{height:76px;margin:0 0 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#946D6D}
+.n{display:inline-flex;width:22px;height:22px;border-radius:50%;background:#541A1A;color:#fff;font-size:13px;font-weight:700;align-items:center;justify-content:center;margin-right:6px;vertical-align:middle}
+.mod{border:1.5px dashed #DCC3AA;border-radius:20px;padding:10px 10px 0;background:#FFFFFF80}
+.foot{margin-top:6px;background:#541A1A;color:#FFF8F0;border-radius:14px;padding:12px 16px;font-size:15px}
+</style></head><body>
+<div id="d">
+<h1>Smart packing list: components and data flow</h1>
+<p class="sub">Weather and closet filtering without AI, then one text-only AI call per list. Editing never calls the AI.</p>
+<div class="cols">
+  <div>
+    <div class="head">Client (React web app)</div>
+    <div class="box"><b><span class="n">1</span>New trip screen</b><span>destination, dates, activities, bag</span></div>
+    <div class="box"><b><span class="n">2</span>Weather preview</b><span>forecast or 3-year average</span></div>
+    <div class="box"><b><span class="n">3</span>Packing list</b><span>items, missing, friend suggestions</span></div>
+    <div class="box"><b><span class="n">4</span>Looks for every day</b><span>one complete look per day</span></div>
+    <div class="box"><b><span class="n">5</span>Edit and check off</b><span>pack, remove, add, swap: no AI</span></div>
+  </div>
+  <div class="arr"><div style="height:31px;margin:0"></div>
+    <div>REST</div><div>REST</div><div>JSON</div><div>JSON</div><div>REST</div>
+  </div>
+  <div class="mod">
+    <div class="head">Server: NestJS Trips module</div>
+    <div class="box"><b>TripsController</b><span>JWT auth, validation, userId from the token</span></div>
+    <div class="box"><b>TripWeatherService</b><span>geocoding, forecast or average, weather tags, 6 h cache</span></div>
+    <div class="box"><b>ClosetFilterService</b><span>weather + activity filter, at most 80 items</span></div>
+    <div class="box"><b>PackingAiService / PackingRulesService</b><span>one AI call + validation; rules if the AI is down</span></div>
+    <div class="box"><b>BorrowSuggestionService + Repository</b><span>friends' items for missing entries; saves the list</span></div>
+  </div>
+  <div class="arr"><div style="height:31px;margin:0"></div>
+    <div></div><div>no key</div><div>read only</div><div>1 call, text</div><div></div>
+  </div>
+  <div>
+    <div class="head">External services and data</div>
+    <div class="box" style="visibility:hidden"></div>
+    <div class="box ext"><b>Open-Meteo</b><span>Geocoding, Forecast (16 days), Historical Weather</span></div>
+    <div class="box db"><b>MongoDB: items</b><span>shared ClothingItem schema, read only</span></div>
+    <div class="box ext"><b>Gemini 3.5 Flash Lite</b><span>free tier; Gemma 4 31B as fallback</span></div>
+    <div class="box db"><b>MongoDB: packingLists + sharing</b><span>saved lists; lending permissions (SCRUM-27)</span></div>
+  </div>
+</div>
+<div class="foot">At most 4 AI calls per trip (one list + 3 new lists). Item tags were created once when each item was added; the packing list only reads them.</div>
+</div></body></html>

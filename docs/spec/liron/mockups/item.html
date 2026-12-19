@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lookey – פרטי פריט ועריכה</title>
+<meta name="claude:search" content="Two mobile mock-up screens of a smart closet app in Hebrew: item details with a large product photo, a white card of attributes and buttons to edit or move to archive with an undo toast, and an edit form with chips for category, weather and style. Warm cream, brown and light blue palette.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#EFE2D6;display:flex;flex-wrap:wrap;gap:32px;justify-content:center;padding:32px 0}
+*{box-sizing:border-box}button,input{font-family:inherit}button{cursor:pointer}
+.phone{position:relative;width:390px;height:844px;display:flex;flex-direction:column;background:#FFF8F0;color:#541A1A;font-family:Calibri, Carlito, 'Segoe UI', Arial, sans-serif;overflow:hidden}
+.body{flex:1;overflow-y:auto;padding:24px 20px;display:flex;flex-direction:column;gap:18px;scrollbar-width:none}.body>*{flex-shrink:0}
+.top{display:flex;justify-content:space-between;align-items:center}
+.circ{width:44px;height:44px;border-radius:50%;border:none;background:#D7E9F4;display:flex;align-items:center;justify-content:center}
+.circ.fav{background:#FFFFFF;border:1.5px solid #EFE2D6}
+.hero{background:#FFFFFF;border:1.5px solid #EFE2D6;border-radius:24px;padding:8px}
+.hero img{display:block;width:100%;height:250px;object-fit:contain;border-radius:16px;background:#FFFFFF}
+.title{display:flex;flex-direction:column;gap:4px}
+.title h1{margin:0;display:flex;align-items:center;gap:8px;font-size:32px;font-weight:700;color:#946D6D}
+.src{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#6E4A40}
+.card{background:#FFFFFF;border:1.5px solid #EFE2D6;border-radius:24px;padding:4px 20px}
+.row{display:flex;justify-content:space-between;align-items:center;min-height:46px;gap:12px;border-bottom:1px solid #EFE2D6}.row:last-child{border-bottom:none}
+.k{font-size:13px;color:#6E4A40}.v{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:700;flex-wrap:wrap;justify-content:flex-end}
+.sw{width:16px;height:16px;border-radius:50%;border:1px solid #DCC3AA;margin-right:6px}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;color:#2F5568;background:#D7E9F4;padding:4px 10px;border-radius:12px}
+.pill{font-size:13px;font-weight:700;color:#541A1A;border:1px solid #DCC3AA;padding:3px 10px;border-radius:12px}
+.foot{display:flex;gap:10px;padding:12px 20px 20px;border-top:1px solid #EFE2D6;background:#FFF8F0}
+.primary{flex:1;height:52px;border-radius:14px;border:none;background:#541A1A;color:#FFFFFF;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}
+.ghostbtn{height:52px;padding:0 16px;border-radius:14px;border:1.5px solid #DCC3AA;background:#FFFFFF;font-size:16px;font-weight:700;color:#541A1A;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.ghostbtn.sm{height:44px;font-size:15px}
+.toast{position:absolute;left:16px;right:16px;bottom:96px;background:#541A1A;color:#FFFFFF;border-radius:16px;padding:6px 8px 6px 16px;display:flex;justify-content:space-between;align-items:center;font-size:15px;box-shadow:0 10px 24px #541A1A40}
+.toast[hidden]{display:none}
+.toast button{height:44px;padding:0 14px;border:none;border-radius:12px;background:#FFFFFF;color:#541A1A;font-size:15px;font-weight:700}
+.etitle{font-size:22px;font-weight:700}
+.ehead{display:flex;align-items:center;gap:14px}
+.thumb{width:84px;height:104px;background:#FFFFFF;border:1.5px solid #EFE2D6;border-radius:16px;padding:6px}.thumb img{width:100%;height:100%;object-fit:contain}
+.field{display:flex;flex-direction:column;gap:8px}.label{font-size:13px;font-weight:700;color:#541A1A}
+.inp{display:flex;align-items:center;height:48px;padding:0 16px;border-radius:16px;background:#FFFFFF;border:1.5px solid #DCC3AA}
+.inp:focus-within{border-color:#946D6D;box-shadow:0 0 0 3px #D7E9F4}
+.inp input{flex:1;min-width:0;border:none;background:transparent;font-size:16px;color:#541A1A;outline:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.ch{height:40px;padding:0 14px;border-radius:20px;border:1.5px solid #DCC3AA;background:#FFFFFF;font-size:15px;font-weight:700;color:#541A1A;display:inline-flex;align-items:center;gap:6px}
+.ch[aria-pressed="true"]{background:#541A1A;border-color:#541A1A;color:#FFFFFF}
+.note{margin:0;display:flex;gap:8px;align-items:flex-start;font-size:13px;color:#2F5568;background:#D7E9F4;border-radius:16px;padding:12px;line-height:1.4}
+</style></head><body>
+<!-- Screen 6a: item details -->
+<div class="phone" id="screen-item" dir="rtl"><div class="body">
+<div class="top"><button class="circ" aria-label="חזרה"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#541A1A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"></path></svg></button><button class="circ fav" aria-label="מועדף" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" stroke="#946D6D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" fill="#946D6D"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"></path></svg></button></div>
+<div class="hero"><img src="assets/tee.png" alt="טישרט נייבי"></div>
+<div class="title"><h1>טישרט נייבי<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#946D6D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8l5 3.5-2.5 3.5-2-1.5V21H7.5V8.5l-2 1.5L3 6.5z"></path><path d="M9.5 3c.5 1.5 4.5 1.5 5 0"></path></svg></h1><span class="src"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#946D6D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"></path></svg>נוסף מתיאור טקסט · 14.12</span></div>
+<section class="card">
+<div class="row"><span class="k">קטגוריה</span><span class="v">חולצות</span></div>
+<div class="row"><span class="k">צבעים</span><span class="v"><span class="sw" style="background:#1F2A44"></span>נייבי<span class="sw" style="background:#F3EEDF"></span>שמנת</span></div>
+<div class="row"><span class="k">דוגמה</span><span class="v">הדפס</span></div>
+<div class="row"><span class="k">חומר</span><span class="v">כותנה</span></div>
+<div class="row"><span class="k">מזג אוויר</span><span class="v"><span class="tag">חם<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C98A2E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></span><span class="tag">נעים<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2F5568" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4v1.5M3.5 9H5M4.8 5.8l1 1M12 6.5A3.5 3.5 0 0 0 5.2 9.6"></path><path d="M8 19h9a4 4 0 0 0 0-8 5 5 0 0 0-9.6 1.5A3.3 3.3 0 0 0 8 19z"></path></svg></span></span></div>
+<div class="row"><span class="k">סגנון</span><span class="v">יומיומי</span></div>
+<div class="row"><span class="k">תגיות</span><span class="v"><span class="pill">וינטג'</span><span class="pill">מכוניות</span></span></div>
+</section>
+</div>
+<div class="foot"><button class="ghostbtn" id="del">העברה לארכיון<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#541A1A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v4H3z"></path><path d="M5 8v12h14V8M10 12h4"></path></svg></button><button class="primary" onclick="location.hash='screen-edit'">עריכה<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="m13.5 6.5 4 4"></path></svg></button></div>
+<div class="toast" id="toast" hidden role="status"><span>הטישרט הועבר לארכיון</span><button id="undo">ביטול</button></div>
+</div>
+<!-- Screen 6b: edit item -->
+<div class="phone" id="screen-edit" dir="rtl"><div class="body">
+<div class="top"><button class="circ" aria-label="ביטול העריכה"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#541A1A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button><span class="etitle">עריכת פריט</span><span style="width:44px"></span></div>
+<div class="ehead"><div class="thumb"><img src="assets/tee.png" alt=""></div><button class="ghostbtn sm">החלפת תמונה<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#541A1A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v12H4z"></path><circle cx="12" cy="13.5" r="3.5"></circle></svg></button></div>
+<label class="field"><span class="label">שם</span><span class="inp"><input value="טישרט נייבי"></span></label>
+<div class="field"><span class="label">קטגוריה</span><div class="chips"><button class="ch" aria-pressed="true">חולצות</button><button class="ch" aria-pressed="false">מכנסיים</button><button class="ch" aria-pressed="false">שמלות</button><button class="ch" aria-pressed="false">מעילים</button><button class="ch" aria-pressed="false">בגדי ים</button><button class="ch" aria-pressed="false">נעליים</button><button class="ch" aria-pressed="false">תיקים</button><button class="ch" aria-pressed="false">תכשיטים</button></div></div>
+<div class="field"><span class="label">מזג אוויר</span><div class="chips"><button class="ch" aria-pressed="true">חם<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></button><button class="ch" aria-pressed="true">נעים<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4v1.5M3.5 9H5M4.8 5.8l1 1M12 6.5A3.5 3.5 0 0 0 5.2 9.6"></path><path d="M8 19h9a4 4 0 0 0 0-8 5 5 0 0 0-9.6 1.5A3.3 3.3 0 0 0 8 19z"></path></svg></button><button class="ch" aria-pressed="false">קר<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#946D6D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M4 7l16 10M20 7 4 17"></path><path d="m9 3 3 2 3-2M9 21l3-2 3 2"></path></svg></button><button class="ch" aria-pressed="false">גשום<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#946D6D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 15h10a4 4 0 0 0 0-8 5 5 0 0 0-9.6 1.5A3.3 3.3 0 0 0 7 15z"></path><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"></path></svg></button></div></div>
+<div class="field"><span class="label">סגנון</span><div class="chips"><button class="ch" aria-pressed="true">יומיומי</button><button class="ch" aria-pressed="false">חצי אלגנטי</button><button class="ch" aria-pressed="false">אלגנטי</button><button class="ch" aria-pressed="false">ספורטיבי</button></div></div>
+<label class="field"><span class="label">חומר</span><span class="inp"><input value="כותנה"></span></label>
+<p class="note"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2F5568" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg><span>שמירת שינויים לא שולחת שוב ל־AI. הפרטים מתעדכנים ישר במסד הנתונים.</span></p>
+</div>
+<div class="foot"><button class="primary wide">שמירת השינויים<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg></button></div>
+</div>
+<script>
+const t=document.getElementById('toast');
+document.getElementById('del').addEventListener('click',()=>{t.hidden=false});
+document.getElementById('undo').addEventListener('click',()=>{t.hidden=true});
+document.querySelector('.fav').addEventListener('click',e=>{const b=e.currentTarget,on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.querySelector('svg').setAttribute('fill',on?'#946D6D':'none')});
+document.querySelectorAll('.ch').forEach(c=>c.addEventListener('click',()=>{const on=c.getAttribute('aria-pressed')!=='true';c.setAttribute('aria-pressed',on);const s=c.querySelector('svg');if(s&&!s.getAttribute('stroke').startsWith('#C9'))s.setAttribute('stroke',on?'#FFFFFF':'#946D6D')}));
+</script>
+</body></html>

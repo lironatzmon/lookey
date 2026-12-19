@@ -38,7 +38,7 @@ Adding items is covered separately: from text in SCRUM-10 (Liron) and from a pho
 | ID | Requirement |
 |---|---|
 | U-1 | A user can sign up with name, email and password. The email must be unique. The password has at least 8 characters, with at least one letter and one number; the rules are shown live while typing. |
-| U-2 | After sign up, three optional steps ask for city, preferred styles (one or more of `casual`, `smart-casual`, `formal`, `sport`) and liked / disliked colors. Each step can be skipped, and the answers can be changed later in the profile. |
+| U-2 | After sign up, three optional steps ask for city, preferred styles (one or more of `casual`, `smart-casual`, `formal`, `sport`) and liked / disliked colors. Each step can be skipped. The answers can be changed later from the profile tab, which reopens the same three screens. |
 | U-3 | A user can log in with email and password and stays logged in for 7 days. A wrong email or password shows one general message, without saying which of the two was wrong. |
 | U-4 | Every closet endpoint requires a valid login. A user can only see and change their own items. |
 | C-1 | "All items" shows the user's active (not archived) items in a two-column grid: photo, favorite heart, name with a category icon, and "color · style". The number of items shown is visible. |
@@ -51,6 +51,12 @@ Adding items is covered separately: from text in SCRUM-10 (Liron) and from a pho
 | C-8 | The item details screen shows every field of the item, its source (text or photo) and the date it was added. |
 | C-9 | The user can edit the name, category, weather, style, material and photo of an item. Saving updates the database only, with no AI call. |
 | C-10 | The user can move an item to the archive. It disappears from all screens at once and can be restored with "Undo" for 5 seconds. Archived items are kept in the database. |
+
+## Architecture of this module
+
+![Closet and users architecture](mockups/architecture-closet-users.png)
+
+The client screens talk to three NestJS modules (Auth, Users, Items) over REST with JSON. Every request after log in carries the user's JWT. The server reads and writes two MongoDB collections, `users` and `items`. This module makes no AI calls and uses no external service, so it has no training data or data source to report; the items it shows were tagged once, when they were added (SCRUM-10 and Rom's photo flow).
 
 ## Data model
 
@@ -84,6 +90,22 @@ This module proposes two **optional** fields on top of the shared schema. Becaus
 Indexes: `{ userId: 1, deletedAt: 1, createdAt: -1 }` for the closet grid, and `{ userId: 1, category: 1 }` for the category chips.
 
 > Both fields need team confirmation at the merge, like the category list in SCRUM-10.
+
+## Client screens and navigation
+
+The client is a mobile-first React web app in Hebrew (right to left), built to the team design standards.
+
+| Screen | Opened from | Main actions |
+|---|---|---|
+| Log in | app start, when there is no valid token | log in; go to sign up |
+| Sign up (step 1 of 4) | "Sign up" link on log in | create the account; go to log in |
+| Onboarding: city, styles, colors (steps 2 to 4) | right after sign up | choose or skip each step; finish to the home screen |
+| All items | "All" link on the home screen, closet tab | search, category chips, sort, favorite, open an item, open the filter sheet |
+| Filter sheet | filter button next to the search field | select filters, remove one or clear all, "Show N items" |
+| Item details | tapping an item card | favorite, edit, move to archive (with undo) |
+| Edit item | "Edit" on item details | change fields or photo, save, cancel |
+
+The JWT is kept in the browser's local storage so the user stays logged in for 7 days, and is removed on log out or when the server answers 401. The closet list is reloaded from the server after every edit, archive or restore, so all screens show the same data.
 
 ## Server modules
 

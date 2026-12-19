@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Closet and users: architecture</title>
+<link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#FFF8F0;font-family:Calibri,Carlito,Arial,sans-serif;color:#541A1A}
+#d{width:1100px;padding:28px 32px 24px;background:#FFF8F0}
+h1{margin:0 0 4px;font-size:26px;color:#946D6D}
+.sub{margin:0 0 20px;font-size:15px;color:#6E4A40}
+.cols{display:grid;grid-template-columns:230px 60px 330px 60px 330px;align-items:stretch}
+.head{font-size:13px;font-weight:700;letter-spacing:1px;color:#6E4A40;text-transform:uppercase;padding:0 0 8px}
+.lane{grid-row:span 1}
+.box{background:#FFFFFF;border:1.5px solid #EFE2D6;border-radius:16px;padding:12px 14px;margin:0 0 14px;height:84px;display:flex;flex-direction:column;justify-content:center}
+.box b{font-size:16px}
+.box span{font-size:13px;color:#6E4A40}
+.box .n{color:#FFFFFF}
+.cols>div{padding-top:10px}
+.head{height:31px}
+.ext{background:#D7E9F4;border-color:#D7E9F4}
+.ext span{color:#2F5568}
+.db{border:2px solid #541A1A}
+.arr{display:flex;flex-direction:column}
+.arr div{height:84px;margin:0 0 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#946D6D}
+.arr svg{display:block}
+.n{display:inline-flex;width:22px;height:22px;border-radius:50%;background:#541A1A;color:#fff;font-size:13px;font-weight:700;align-items:center;justify-content:center;margin-right:6px;vertical-align:middle}
+.mod{border:1.5px dashed #DCC3AA;border-radius:20px;padding:10px 10px 0;background:#FFFFFF80}
+.mod .head{padding-left:4px}
+.foot{margin-top:6px;background:#541A1A;color:#FFF8F0;border-radius:14px;padding:12px 16px;font-size:15px}
+</style></head><body>
+<div id="d">
+<h1>Digital closet and users: components and data flow</h1>
+<p class="sub">No AI calls in this module. Every request carries the user's JWT, and every query is limited to that user's data.</p>
+<div class="cols">
+  <div>
+    <div class="head">Client (React web app)</div>
+    <div class="box "><b><span class="n">1</span>Log in / Sign up</b><span>email + password, live password rules</span></div>
+    <div class="box "><b><span class="n">2</span>Onboarding</b><span>city, styles, colors; each step skippable</span></div>
+    <div class="box "><b><span class="n">3</span>All items + Filter</b><span>search, chips, sort, filter sheet</span></div>
+    <div class="box "><b><span class="n">4</span>Item details + Edit</b><span>edit, favorite, archive + undo</span></div>
+  </div>
+  <div class="arr"><div style="height:31px;margin:0"></div>
+    <div><svg width="56" height="16"><path d="M2 8h48M44 3l6 5-6 5M54 8" fill="none" stroke="#946D6D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 3 6 8l6 5" fill="none" stroke="#946D6D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>JWT</div><div><svg width="56" height="16"><path d="M2 8h48M44 3l6 5-6 5M54 8" fill="none" stroke="#946D6D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 3 6 8l6 5" fill="none" stroke="#946D6D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>REST</div><div><svg width="56" height="16"><path d="M2 8h48M44 3l6 5-6 5M54 8" fill="none" stroke="#946D6D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 3 6 8l6 5" fill="none" stroke="#946D6D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>JSON</div><div><svg width="56" height="16"><path d="M2 8h48M44 3l6 5-6 5M54 8" fill="none" stroke="#946D6D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 3 6 8l6 5" fill="none" stroke="#946D6D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </div>
+  <div class="mod">
+    <div class="head">Server: NestJS Auth, Users, Items modules</div>
+    <div class="box "><b>AuthController + AuthService</b><span>bcrypt hash and check, sign JWT, login limit</span></div>
+    <div class="box "><b>UsersController + UsersService</b><span>profile: city, styles, liked / disliked colors</span></div>
+    <div class="box "><b>JwtAuthGuard</b><span>checks the token, sets userId on every request</span></div>
+    <div class="box "><b>ItemsController + ItemsService</b><span>search / filter / sort query, edit, favorite, soft delete</span></div>
+  </div>
+  <div class="arr"><div style="height:31px;margin:0"></div>
+    <div><svg width="56" height="16"><path d="M2 8h48M44 3l6 5-6 5" fill="none" stroke="#946D6D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><svg width="56" height="16"><path d="M2 8h48M44 3l6 5-6 5" fill="none" stroke="#946D6D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><svg width="56" height="16"><path d="M2 8h48M44 3l6 5-6 5" fill="none" stroke="#946D6D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>.env</div><div><svg width="56" height="16"><path d="M2 8h48M44 3l6 5-6 5" fill="none" stroke="#946D6D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </div>
+  <div>
+    <div class="head">Data</div>
+    <div class="box db"><b>MongoDB: users</b><span>passwordHash, city, styles, colors</span></div>
+    <div class="box "><b>UsersRepository</b><span>reads and writes users</span></div>
+    <div class="box ext"><b>JWT secret</b><span>kept in the server's .env only</span></div>
+    <div class="box db"><b>MongoDB: items</b><span>shared ClothingItem + isFavorite, deletedAt</span></div>
+  </div>
+</div>
+<div class="foot">Other modules (photo recognition, recommendations, packing, sharing) read the same items and user profile from MongoDB, always with deletedAt = null.</div>
+</div></body></html>

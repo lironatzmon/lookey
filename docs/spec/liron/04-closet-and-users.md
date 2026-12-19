@@ -69,7 +69,7 @@ The module owns two MongoDB collections: `users` and `items`. The `items` collec
 | `_id` | ObjectId | |
 | `name` | string | 1 to 40 characters |
 | `email` | string | unique index, stored in lower case |
-| `passwordHash` | string | bcrypt hash (cost 12); the password itself is never stored |
+| `passwordHash` | string | Argon2id hash (OWASP recommended settings); the password itself is never stored |
 | `city` | `{ name: string, lat: number, lon: number }` \| null | chosen from a fixed list of cities kept in the app, or the nearest one to the device location |
 | `styles` | enum[] | `casual`, `smart-casual`, `formal`, `sport` (the same values as `formality` in `ClothingItem`) |
 | `likedColors` | string[] | basic color names in English, the same names as `ClothingItem.colors` |
@@ -112,7 +112,7 @@ The JWT is kept in the browser's local storage so the user stays logged in for 7
 | Sub-module | Responsibility |
 |---|---|
 | `AuthController` | `/auth/signup` and `/auth/login`. Validates the request bodies and returns a JWT. |
-| `AuthService` | Hashes and checks passwords with bcrypt, signs JWTs, and limits failed logins. |
+| `AuthService` | Hashes and checks passwords with Argon2id, signs JWTs, and limits failed logins. |
 | `JwtAuthGuard` | Runs before every protected endpoint, checks the token and puts the `userId` on the request. |
 | `UsersController` / `UsersService` | Reads and updates the profile: city, styles and colors. |
 | `UsersRepository` | Reads and writes the `users` collection. |
@@ -122,8 +122,8 @@ The JWT is kept in the browser's local storage so the user stays logged in for 7
 
 ## Authentication
 
-- **Sign up:** the server checks that the email is new, hashes the password with bcrypt and creates the user. It returns a JWT right away, so the onboarding steps are already logged in.
-- **Log in:** the server finds the user by email and compares the password with `bcrypt.compare`. On success it returns a JWT.
+- **Sign up:** the server checks that the email is new, hashes the password with Argon2id and creates the user. It returns a JWT right away, so the onboarding steps are already logged in.
+- **Log in:** the server finds the user by email and checks the password against the stored hash (`argon2.verify`). On success it returns a JWT.
 - **Token:** a signed JWT (HS256) with the user's id, valid for 7 days. The client sends it in the `Authorization: Bearer` header. The signing secret is in the server's `.env` file.
 - **Brute force protection:** after 5 failed logins for the same email within 15 minutes, further attempts get `429` until the 15 minutes pass.
 - **Out of scope for the first version:** "Forgot password" (needs an email sending service) and Google login. Both are listed as future work.
@@ -176,7 +176,7 @@ Photo replacement in the edit screen uses `POST /items/image` from SCRUM-10, the
 
 ## Privacy and security
 
-- Passwords are stored only as bcrypt hashes. The API never returns `passwordHash`.
+- Passwords are stored only as Argon2id hashes. The API never returns `passwordHash`.
 - Every item query includes the `userId` from the token, so a user cannot read or change another user's items by changing an id.
 - The JWT secret is kept in `.env`, never in Git and never sent to the client.
 - Request bodies are validated with class-validator DTOs; unknown fields are rejected.
@@ -215,7 +215,7 @@ All screens follow the team design standards (docs/design-standards.md) and the 
 
 ## References
 
-1. OWASP, "Password Storage Cheat Sheet" (bcrypt and work factor). https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
+1. OWASP, "Password Storage Cheat Sheet" (Argon2id as the recommended password hashing algorithm). https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
 2. IETF, RFC 7519, "JSON Web Token (JWT)". https://datatracker.ietf.org/doc/html/rfc7519
 3. NestJS, "Authentication" (guards and JWT). https://docs.nestjs.com/security/authentication
 4. NestJS, "Validation" (class-validator DTOs). https://docs.nestjs.com/techniques/validation

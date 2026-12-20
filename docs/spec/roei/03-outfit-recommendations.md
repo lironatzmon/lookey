@@ -72,8 +72,6 @@ After the outfits appear, the user can **like or dislike** each one, and can kee
 
 ![Outfit recommendations: components and data flow](mockups/architecture-recommendations.png)
 
-Interactive file: [mockups/architecture-recommendations.html](mockups/architecture-recommendations.html).
-
 The module **reads** clothing items from the shared `items` collection (during development: the shared mock data file of about 30 items) and **writes only to its own collections**. It never changes items and does not depend on other team members' code (see docs/task-split.md).
 
 ## Server modules

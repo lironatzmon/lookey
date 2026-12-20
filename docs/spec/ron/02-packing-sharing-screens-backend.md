@@ -329,6 +329,7 @@ The trip endpoints are in the AI section.
 - **Username.** The login and registration section (SCRUM-11) must include a unique `username` and a display name. This section depends on it.
 - **Lending.** The first version has a request, an answer and a return. Whether the app should also remind the owner is decided here as "yes, one reminder", and can be removed.
 - **Notification delivery.** The first version is inside the app only. Push notifications would need an external service and are left out of this specification.
+- **Lent items outside the packing list.** Today only the packing list leaves out an item that the owner has lent to a friend (L-8). Every other module reads `items` directly, so the outfit recommendations ("Recommend me") can suggest an item that is at a friend's place, and the closet screen shows it with no mark. Three options for the team: (1) keep it as a known limit; (2) `LendingModule` offers one endpoint that returns the IDs of the user's items that are lent out in a date range, which the recommendations and the closet screen can use to leave them out or mark them "Lent until 26.12"; or (3) add a field such as `lentUntil` to the shared `ClothingItem` schema. Option 2 is proposed, because it keeps the shared schema unchanged and keeps the permission check in one place. To be decided with the recommendations domain (Roei) and the closet domain.
 - **Where trips live in the navigation.** The mockups put the Plan tab under the calendar icon. The design standards have no tab for trips, so the team should confirm it.
 
 ## References

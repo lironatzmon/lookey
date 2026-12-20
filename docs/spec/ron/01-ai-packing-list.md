@@ -64,6 +64,9 @@ The list is built with **one AI call** that sends text only. Packing, editing an
 | P-12 | If some days of the trip used average weather and they come within 16 days, the user is notified that a forecast is available and can refresh the list (notification delivery is specified in SCRUM-27). A refresh is a new list (P-11): it uses one of the 3, with the same kept items. If no new lists are left, the trip shows the new forecast and the user can edit the list by hand. |
 | P-13 | If the AI model is unavailable, fails or does not answer in time, the system still returns a basic list built by fixed rules, labeled as such. |
 | P-14 | If the closet has too few items to build complete looks for the trip, the system says so, shows what it could build and lists the missing categories. |
+| P-15 | If the weather service does not answer, the trip still gets weather for every day, and the user is told. A day in the forecast range that cannot get a forecast uses the 3-year average. A day that cannot get the average either uses the usual weather for the season at that place, from a built-in table (see "When the weather service does not answer"). Every such day is labeled. |
+| P-16 | If the destination search does not answer, the user is told and can choose a country from a built-in list instead. The trip then uses the coordinates of that country's capital. |
+| P-17 | If a list was built with season weather and the weather service answers again before the trip, the user is notified and can refresh the list. The refresh is a new list (P-11). |
 
 ## Data
 
@@ -81,11 +84,11 @@ Packing lists are stored in a collection of their own, so no other domain depend
 |---|---|---|
 | `id` | ObjectId | |
 | `userId` | ObjectId | from the logged-in user |
-| `destination` | object | `{ name, country, lat, lon }` from the geocoding service |
+| `destination` | object | `{ name, country, lat, lon }` from the geocoding service, or the capital of a country from the built-in list when the search does not answer (P-16) |
 | `startDate`, `endDate` | Date | 1 to 14 days |
 | `activities` | enum[] | `walking`, `restaurants`, `beach`, `work`, `sport`, `formal-event` |
 | `bagSize` | enum | `backpack`, `carry-on`, `large` |
-| `weather` | object | `{ days: [{ date, source, minC, maxC, rainMm, rainChance, tags }], tripTags }`. `source` is `forecast` or `average` for each day. `rainChance` (percent) exists only for forecast days. |
+| `weather` | object | `{ days: [{ date, source, minC, maxC, rainMm, rainChance, tags }], tripTags }`. `source` is `forecast`, `average` or `season` for each day. `rainChance` (percent) exists only for forecast days. A `season` day has tags only, with no temperatures or rain amount. |
 | `items` | array | `[{ itemId, reason, packed, addedByUser }]` |
 | `looks` | array | `[{ day, date, itemIds, note }]` |
 | `missing` | array | `[{ category, label, reason, borrowRequestId? }]`. `borrowRequestId` links an entry to the borrow request that answers it (SCRUM-27) |
@@ -107,7 +110,7 @@ The trip weather is turned into the same values the `ClothingItem.weather` field
 | `cold` | maximum temperature 15° or less, or minimum temperature 12° or less (a cold evening) |
 | `rain` | forecast day: rain chance 50% or more, or 2 mm of rain or more. Average day: 2 mm of rain or more on that date in at least one of the 3 previous years |
 
-The historical weather data has rain amounts but no rain chance, so average days use the amount only. A day can have more than one tag (for example `mild` and `cold` for a warm day with a cold evening). `tripTags` is the set of all the tags of all the days.
+The historical weather data has rain amounts but no rain chance, so average days use the amount only. A day can have more than one tag (for example `mild` and `cold` for a warm day with a cold evening). `tripTags` is the set of all the tags of all the days. A `season` day takes its tags straight from the season table below.
 
 ## Architecture of this feature
 
@@ -120,7 +123,7 @@ The feature lives in the server's **Trips module** (NestJS), owned by the Packin
 | Sub-module | Responsibility |
 |---|---|
 | `TripsController` | The REST endpoints of the API below. Checks the JWT, takes `userId` from the token and validates request bodies. |
-| `TripWeatherService` | Resolves the destination to coordinates, gets the forecast or the average of past years, and turns each day into weather tags. Has its own weather calls, shared with no other module. |
+| `TripWeatherService` | Resolves the destination to coordinates, gets the forecast or the average of past years, and turns each day into weather tags. When the weather service does not answer, falls back to the average or to the built-in season table. Has its own weather calls, shared with no other module. |
 | `ClosetFilterService` | Reads the user's items from MongoDB and keeps only the ones that fit the trip's weather and activities (the deterministic filter before the AI). |
 | `PackingAiService` | Builds the prompt and the response schema, makes the single call to the local model in Ollama, and validates the answer. |
 | `PackingRulesService` | Builds the basic list by fixed rules when the AI is not available (P-13). |
@@ -140,6 +143,35 @@ Lookey uses **Open-Meteo**, which is free for non-commercial use and needs no AP
 | Average weather | Historical Weather API | Every trip day that is further away: the same calendar date in each of the last 3 years. Temperatures are averaged, rain is counted as in the table above |
 
 The server decides per day, so a trip that starts in 14 days and ends in 17 gets a forecast for the first days and an average for the last ones. It asks only for the daily values it needs: maximum and minimum temperature and rain amount, plus the rain chance for forecast days. Results are cached per destination and date for 6 hours, so opening the same trip again does not call the weather service again.
+
+### When the weather service does not answer
+
+There are two different cases, and they are handled differently:
+
+- **A day that is too far away for a forecast** (more than 16 days from today) is not a failure. It always uses the 3-year average, as described above.
+- **The weather service itself does not answer** (an error, or no answer within the time limit set in `.env`). The trip still gets weather for every day, with this order for each day:
+
+| Day | First choice | If it does not answer | If that does not answer either |
+|---|---|---|---|
+| Within 16 days | Forecast | 3-year average | Season table |
+| More than 16 days away | 3-year average | Season table | |
+
+The forecast and the past-weather data are separate Open-Meteo services, so one can work while the other is down. The client gets the `source` of each day and shows a message (see Error handling). Season results are not cached, so the next request tries the service again.
+
+**The season table.** It is a fixed table inside the server and needs no outside service. The latitude of the destination gives the hemisphere and a climate band, and the date gives the season. South of the equator the seasons are flipped (December is summer).
+
+| Climate band | Latitude (north or south) | Winter (Dec to Feb) | Spring and autumn (Mar to May, Sep to Nov) | Summer (Jun to Aug) |
+|---|---|---|---|---|
+| Tropical | below 23.5° | `hot` | `hot` | `hot` |
+| Warm | 23.5° to 35° | `mild`, `cold` | `mild`, `hot` | `hot` |
+| Temperate | 35° to 55° | `cold`, `rain` | `mild`, `cold` | `mild`, `hot` |
+| Cold | above 55° | `cold`, `rain` | `cold` | `mild`, `cold` |
+
+For example, Eilat (29.5° north) in December is in the warm band in winter, so it gets `mild` and `cold`. Berlin (52.5° north) in March gets `mild` and `cold`. A season day has no temperatures, so the screen shows "Usual for the season" in place of the numbers.
+
+**When the destination search does not answer.** The new trip form shows a message and a list of countries instead of the search. The list is built into the server, with the coordinates of each country's capital, and is served by `GET /trips/countries` without any outside call. The trip uses the capital's coordinates both for the season table and, when the service works again, for the real weather.
+
+**When the service works again.** For a trip whose days used the season table, the daily job of the notifications module (SCRUM-27) tries the weather again each morning until the trip starts. When it gets real weather, the user gets a notification and can tap "Refresh with the real weather". Like "Refresh with the forecast", this is a new list (P-11) and uses one of the trip's 3.
 
 ## How the AI call works
 
@@ -210,14 +242,18 @@ When the user asks for a new list, the request also includes the items that must
 ```
 GET /trips/destinations?q=eil
   1. Geocoding search (Open-Meteo), return up to 5 places
+       on error or timeout -> 503; the client shows the country list (GET /trips/countries)
 
 GET /trips/weather?lat=..&lon=..&start=..&end=..
   2. Per day: forecast if the day is within 16 days, otherwise the 3-year average
-  3. Turn each day into weather tags and return them (no AI, cached 6 hours)
+       forecast service does not answer -> the 3-year average for those days
+       past-weather service does not answer -> the season table for those days
+  3. Turn each day into weather tags and return them with the source of each day
+     (no AI; cached 6 hours, except season days)
 
 POST /trips  { destination, startDate, endDate, activities, bagSize }
   4. Validate the input (dates, 1 to 14 days, known activities, per-user rate limit)
-  5. Get the trip weather (step 2-3, from the cache when possible)
+  5. Get the trip weather (step 2-3, from the cache when possible, with the same fallbacks)
   6. Filter the user's closet by weather and activities (ClosetFilterService)
        fewer than 2 complete looks possible -> continue, the result will list the gaps (P-14)
   7. Call the local model in Ollama once with the trip, the item lines and the response schema
@@ -257,9 +293,10 @@ All endpoints require a valid JWT (`Authorization: Bearer <token>`). The server 
 
 | Method | Path | Request | Response | Errors |
 |---|---|---|---|---|
-| GET | `/trips/destinations` | `?q=` (2 characters or more) | up to 5 places `{ name, country, lat, lon }` | 400 query too short |
-| GET | `/trips/weather` | `?lat&lon&start&end` | `{ days: [{ date, source, minC, maxC, rainMm, rainChance, tags }], tripTags }` | 400 invalid dates, 503 weather unavailable |
-| POST | `/trips` | `{ destination, startDate, endDate, activities, bagSize }` | `201` with the saved `PackingList` and friend suggestions | 400 validation error, 429 rate limit, 503 weather unavailable |
+| GET | `/trips/destinations` | `?q=` (2 characters or more) | up to 5 places `{ name, country, lat, lon }` | 400 query too short, 503 search unavailable (the client shows the country list) |
+| GET | `/trips/countries` | | the built-in list of countries, each with its capital `{ name, country, lat, lon }` | |
+| GET | `/trips/weather` | `?lat&lon&start&end` | `{ days: [{ date, source, minC, maxC, rainMm, rainChance, tags }], tripTags }`. `source` is `forecast`, `average` or `season` | 400 invalid dates |
+| POST | `/trips` | `{ destination, startDate, endDate, activities, bagSize }` | `201` with the saved `PackingList` and friend suggestions | 400 validation error, 429 rate limit |
 | GET | `/trips` | | the user's trips, newest first | |
 | GET | `/trips/:id` | | `PackingList` with fresh friend suggestions | 404 |
 | PATCH | `/trips/:id/items/:itemId` | `{ packed: boolean }` | the updated `PackingList` | 404 |
@@ -290,7 +327,9 @@ This feature does not train or fine-tune any model, so it needs no dataset. It u
 |---|---|
 | Destination not found | "We couldn't find this place. Try a nearby city." |
 | End date before start date, or a trip longer than 14 days | Inline message under the dates; no request is sent |
-| Weather service unavailable | "We couldn't get the weather right now. Try again in a few minutes." The list is not built without weather. |
+| Destination search does not answer | "We can't search places right now. Choose a country instead." The form shows the country list (P-16). |
+| Forecast service does not answer, past-weather service works | "We couldn't get the forecast, so these days use the average weather." Those days are labeled "Average weather". |
+| Weather service does not answer at all | "We couldn't get the weather right now, so the list uses the usual weather for this season. We'll let you know when the real weather is available." The days are labeled "Usual for the season", and the list is built as usual (P-15). |
 | AI timeout, error, invalid answer, or Ollama not running | The basic list, with the label "Basic list. You can try a smarter list again later." |
 | Model returns an item that is not in the closet | The item is dropped silently |
 | Closet too small for the trip | "Your closet doesn't have enough for every day yet." The looks that could be built are shown, with the missing categories. |
@@ -317,6 +356,10 @@ This feature does not train or fine-tune any model, so it needs no dataset. It u
 | Model answer includes an ID that is not in the filtered closet | the ID is not in the saved list or looks |
 | A cold day and a warm layer in the closet | that day's look includes the warm layer |
 | Ollama is stopped, or the model does not answer within the time limit | `listSource` is `rules`, every day has a look when the closet allows it |
+| Eilat, 3 days within the forecast range; the forecast service is down, the past-weather service works | every day has `source` `average`, the list is built, and the screen shows the forecast message |
+| Eilat, 24 to 26 December; both weather services are down | every day has `source` `season` with the tags `mild` and `cold`, the list is built, and the days are labeled "Usual for the season" |
+| The destination search is down | `GET /trips/destinations` returns 503, the form shows the country list, and a trip to "Italy" uses the coordinates of Rome |
+| A list built with season days, and the weather service answers again before the trip | the user gets one notification; "Refresh with the real weather" rebuilds the list and `regenerationsLeft` goes down by 1 |
 | A fourth "Make a new list" for the same trip | 429, the current list stays unchanged |
 | "Refresh with the forecast" after 1 new list was used | the list is rebuilt with `source` `forecast` for those days, packed items stay, `regenerationsLeft` goes from 2 to 1 |
 | Marking an item as packed, removing an item, adding an item | no AI call is made (checked in the server log) |
@@ -336,6 +379,7 @@ The mockups use the team's five product photos. An item without a real photo (th
 
 - **Category values.** This section uses the category list proposed in the add-item section (SCRUM-10), including `outerwear` and `bag`. It must be confirmed so all domains use the same values.
 - **Activities to formality.** The table above is a first proposal and will be tuned in the POC against the mock data.
+- **The season table.** The table above is a first proposal. It does not cover height above sea level (a mountain resort is colder than its latitude suggests), and a country that spans several bands gets the band of its capital when the user picks it from the country list.
 - **Which local model.** The model in Ollama is not chosen yet. The POC will compare models by list quality and by response time on the demo computer, and P-4 (8 seconds) and the time limit will be checked against the chosen model.
 
 ## References

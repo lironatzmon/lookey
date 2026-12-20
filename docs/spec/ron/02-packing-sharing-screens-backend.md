@@ -89,6 +89,7 @@ The sharing is built around lending, not around showing a closet. Friends see on
 | N-4 | The same event never creates the same notification twice for the same user. |
 | N-5 | A trip reminder is created 3 days before the trip starts, if the trip has unpacked items. A return reminder is created the morning after a borrow's end date if the item is not marked as returned. |
 | N-6 | When the forecast becomes available for days of a trip that used average weather, the user gets a notification and can refresh the list (see P-12 in the AI section). |
+| N-7 | When the weather service answers again for a trip whose days used the season table because the service was down, the user gets a notification and can refresh the list (see P-17 in the AI section). |
 
 ## Data
 
@@ -171,7 +172,7 @@ All modules live in the server's NestJS code of the Packing & Sharing domain, ne
 |---|---|
 | `FriendsModule` | Friend requests by username, invite links, accepting, declining and removing. Owns `friendships` and `inviteLinks`. |
 | `LendingModule` | Opens and closes items for lending, returns a friend's lent items, creates and answers borrow requests, and checks the dates. Owns `lendingItems` and `borrowRequests`. |
-| `NotificationsModule` | Creates notifications from events, serves the list and the unread count. Owns `notifications`. Includes `NotificationsScheduler`, a daily job (NestJS Schedule, 08:00 Israel time) that creates the trip reminders, the return reminders and the forecast notifications. |
+| `NotificationsModule` | Creates notifications from events, serves the list and the unread count. Owns `notifications`. Includes `NotificationsScheduler`, a daily job (NestJS Schedule, 08:00 Israel time) that creates the trip reminders, the return reminders, the forecast notifications and the notifications that the weather is back. |
 | `TripsModule` (AI section) | Calls `LendingModule` to get friend suggestions for a missing entry, and to find the items the user has lent out during a trip. |
 
 Each module reads items straight from the `items` collection, read only. No module calls the code of another domain.
@@ -196,6 +197,7 @@ Delivery is **inside the app**: the server stores the notification, and the app 
 | `return_reminder` | the morning after the end date, if the item is not returned | the owner and the borrower | the request |
 | `trip_reminder` | 3 days before a trip with unpacked items | the trip's owner | the packing list |
 | `forecast_available` | days that used average weather come within 16 days | the trip's owner | the packing list |
+| `weather_restored` | the weather service answers again for a trip whose days used the season table | the trip's owner | the packing list |
 
 ## Screens
 
@@ -246,6 +248,8 @@ Daily job, 08:00
  14. return_reminder for approved borrows whose end date was yesterday
  15. forecast_available for trips with average days that are now within 16 days
      (the weather is looked up with the weather service of the AI section)
+ 16. weather_restored for upcoming trips with season days, when the weather service answers again
+     (if it still does not answer, nothing is sent and the job tries again the next morning)
 ```
 
 ## API

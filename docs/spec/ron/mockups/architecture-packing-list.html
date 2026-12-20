@@ -29,7 +29,7 @@ h1{margin:0 0 4px;font-size:26px;color:#946D6D}
   <div>
     <div class="head">Client (React web app)</div>
     <div class="box"><b><span class="n">1</span>New trip screen</b><span>destination, dates, activities, bag</span></div>
-    <div class="box"><b><span class="n">2</span>Weather preview</b><span>forecast or 3-year average</span></div>
+    <div class="box"><b><span class="n">2</span>Weather preview</b><span>forecast, 3-year average or season</span></div>
     <div class="box"><b><span class="n">3</span>Packing list</b><span>items, missing, friend suggestions</span></div>
     <div class="box"><b><span class="n">4</span>Looks for every day</b><span>one complete look per day</span></div>
     <div class="box"><b><span class="n">5</span>Edit and check off</b><span>pack, remove, add, swap: no AI</span></div>
@@ -40,7 +40,7 @@ h1{margin:0 0 4px;font-size:26px;color:#946D6D}
   <div class="mod">
     <div class="head">Server: NestJS Trips module</div>
     <div class="box"><b>TripsController</b><span>JWT auth, validation, userId from the token</span></div>
-    <div class="box"><b>TripWeatherService</b><span>geocoding, forecast or average, weather tags, 6 h cache</span></div>
+    <div class="box"><b>TripWeatherService</b><span>forecast, average or season table if down; tags; 6 h cache</span></div>
     <div class="box"><b>ClosetFilterService</b><span>weather + activity filter, at most 80 items</span></div>
     <div class="box"><b>PackingAiService / PackingRulesService</b><span>one AI call + validation; rules if the AI is down</span></div>
     <div class="box"><b>BorrowSuggestionService + Repository</b><span>friends' items from LendingModule (SCRUM-27); saves the list</span></div>

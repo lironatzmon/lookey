@@ -62,7 +62,7 @@ The list is built with **one AI call** that sends text only. Packing, editing an
 | P-10 | The user can mark items as packed, remove items, add items from the closet and swap items in a look. None of these actions calls the AI. |
 | P-11 | The user can make a new list up to 3 times per trip. Each new list is one AI call, and items marked as packed or added by hand are kept. |
 | P-12 | If some days of the trip used average weather and they come within 16 days, the user is notified that a forecast is available and can refresh the list (notification delivery is specified in SCRUM-27). A refresh is a new list (P-11): it uses one of the 3, with the same kept items. If no new lists are left, the trip shows the new forecast and the user can edit the list by hand. |
-| P-13 | If the AI service is unavailable or the quota is used up, the system still returns a basic list built by fixed rules, labeled as such. |
+| P-13 | If the AI model is unavailable, fails or does not answer in time, the system still returns a basic list built by fixed rules, labeled as such. |
 | P-14 | If the closet has too few items to build complete looks for the trip, the system says so, shows what it could build and lists the missing categories. |
 
 ## Data
@@ -122,12 +122,12 @@ The feature lives in the server's **Trips module** (NestJS), owned by the Packin
 | `TripsController` | The REST endpoints of the API below. Checks the JWT, takes `userId` from the token and validates request bodies. |
 | `TripWeatherService` | Resolves the destination to coordinates, gets the forecast or the average of past years, and turns each day into weather tags. Has its own weather calls, shared with no other module. |
 | `ClosetFilterService` | Reads the user's items from MongoDB and keeps only the ones that fit the trip's weather and activities (the deterministic filter before the AI). |
-| `PackingAiService` | Builds the prompt and the response schema, makes the single Gemini call, falls back to Gemma when the quota is used up, and validates the answer. |
+| `PackingAiService` | Builds the prompt and the response schema, makes the single call to the local model in Ollama, and validates the answer. |
 | `PackingRulesService` | Builds the basic list by fixed rules when the AI is not available (P-13). |
 | `BorrowSuggestionService` | Asks `LendingModule` (SCRUM-27) for the items that the user's friends have opened for lending, and keeps the ones that match a missing entry. |
 | `PackingListsRepository` | Reads and writes the `packingLists` collection. |
 
-The Gemini key is read from an environment variable by `PackingAiService` only. The weather service needs no key.
+The address of the Ollama server and the model name are read from environment variables (`OLLAMA_URL`, `OLLAMA_MODEL`) by `PackingAiService` only. Neither the model nor the weather service needs an API key.
 
 ## Weather
 
@@ -145,7 +145,11 @@ The server decides per day, so a trip that starts in 14 days and ends in 17 gets
 
 ### Model
 
-The team's chosen model is **Gemini 3.5 Flash Lite** on the free tier (15 requests per minute, 500 per day per key). If the quota is used up, the server falls back to **Gemma 4 31B**, as in the add-item flow. If the fallback model does not support a response schema, the JSON format is described in the prompt instead, and the same validation protects the data.
+The model runs **locally in Ollama**, on the same computer as the NestJS server (`http://localhost:11434` by default). The feature does not call any external AI API. In development each team member runs Ollama on their own computer, and in the demo it runs on the demo computer.
+
+The model is an open model from the Ollama library, and its name comes from `OLLAMA_MODEL`, so the team can try other models without changing code. The exact model will be chosen in the POC by the quality of the lists and the response time on the demo computer. Whichever model is chosen must support structured outputs (see below).
+
+There is only one model. If it is not running, fails, or does not answer within the time limit, the server builds the basic list by fixed rules (see "Fallback without AI").
 
 ### Filter first, then ask the model
 
@@ -182,7 +186,7 @@ Together with the item lines, the request includes the trip: destination, number
 
 ### Structured output
 
-The server uses the Gemini API's **structured output** feature, so the model must answer with JSON that matches this schema:
+The server uses Ollama's **structured outputs** feature: the request's `format` field carries this JSON schema, and Ollama restricts the model's answer to JSON that matches it:
 
 ```
 {
@@ -216,9 +220,8 @@ POST /trips  { destination, startDate, endDate, activities, bagSize }
   5. Get the trip weather (step 2-3, from the cache when possible)
   6. Filter the user's closet by weather and activities (ClosetFilterService)
        fewer than 2 complete looks possible -> continue, the result will list the gaps (P-14)
-  7. Call Gemini once with the trip, the item lines and the response schema
-       on quota or 5xx error -> retry once with the fallback model
-       on second failure      -> build the basic list by rules (PackingRulesService)
+  7. Call the local model in Ollama once with the trip, the item lines and the response schema
+       on error, timeout or invalid JSON -> build the basic list by rules (PackingRulesService)
   8. Validate the answer:
        drop any item ID that is not in the filtered closet
        keep only looks whose items are all in items; add the missing ones to items
@@ -275,11 +278,11 @@ The packing list follows the team's main cost principle: the AI tags each item o
 - **Text only.** The request sends short lines of stored tags, never images. With up to 80 items, a request is about 2,500 tokens in and 600 tokens out.
 - **One call per list.** Weather, filtering, friend suggestions and every edit run without the AI.
 - **A hard limit per trip.** One list plus at most 3 new lists (a refresh with the forecast counts as a new list), so a trip costs at most 4 calls.
-- **Budget.** A user plans a few trips a year, so the 500 requests per day of the free tier are far more than the feature needs during development and the demo. Each team member uses a separate API key, so the quotas do not collide.
+- **Why a limit without a quota.** The model runs on the server computer, so there is no quota and no price per call. Each call still takes several seconds of that computer's processor and memory, and while it runs other users wait. The limit keeps one user from loading the server, especially on the demo computer.
 
 ## Data source
 
-This feature does not train or fine-tune any model, so it needs no dataset. It uses the pretrained Gemini model through its API, Open-Meteo for weather, and the user's own items. During development it uses the team's shared mock data file.
+This feature does not train or fine-tune any model, so it needs no dataset. It uses a pretrained open model that runs locally in Ollama, Open-Meteo for weather, and the user's own items. During development it uses the team's shared mock data file.
 
 ## Error handling
 
@@ -288,7 +291,7 @@ This feature does not train or fine-tune any model, so it needs no dataset. It u
 | Destination not found | "We couldn't find this place. Try a nearby city." |
 | End date before start date, or a trip longer than 14 days | Inline message under the dates; no request is sent |
 | Weather service unavailable | "We couldn't get the weather right now. Try again in a few minutes." The list is not built without weather. |
-| AI timeout, error or quota used up (after fallback) | The basic list, with the label "Basic list. You can try a smarter list again later." |
+| AI timeout, error, invalid answer, or Ollama not running | The basic list, with the label "Basic list. You can try a smarter list again later." |
 | Model returns an item that is not in the closet | The item is dropped silently |
 | Closet too small for the trip | "Your closet doesn't have enough for every day yet." The looks that could be built are shown, with the missing categories. |
 | No new lists left for this trip | "You've used the new lists for this trip. You can still edit this one." |
@@ -296,10 +299,10 @@ This feature does not train or fine-tune any model, so it needs no dataset. It u
 
 ## Privacy and security
 
-- Only the trip details and the short tag lines of the user's items are sent to Google. No names, no photos and no location history.
+- The AI model runs on the server computer, so the trip details and the item lines never leave it, and no data is sent to an outside AI service. The request still holds only the short tag lines, with no names, no photos and no location history.
 - Only the destination name and its coordinates are sent to Open-Meteo, with no user details.
 - Friend suggestions show only items the friend opened for lending, using the permissions of the sharing feature (SCRUM-27).
-- The Gemini key is kept in the server's `.env` file, never sent to the client and never committed to Git.
+- Ollama listens only on the server computer (`localhost`) and is never open to the client or to the internet. Its address and the model name are kept in the server's `.env` file, which is never committed to Git.
 - Every endpoint requires a valid JWT. The server always sets `userId` from the token, never from the request body, and a user can read and change only their own trips.
 
 ## Acceptance tests (examples)
@@ -313,7 +316,7 @@ This feature does not train or fine-tune any model, so it needs no dataset. It u
 | Beach activity and no swimwear in the closet | `missing` includes a swimwear entry; no invented item in the list |
 | Model answer includes an ID that is not in the filtered closet | the ID is not in the saved list or looks |
 | A cold day and a warm layer in the closet | that day's look includes the warm layer |
-| Gemini quota used up and fallback fails | `listSource` is `rules`, every day has a look when the closet allows it |
+| Ollama is stopped, or the model does not answer within the time limit | `listSource` is `rules`, every day has a look when the closet allows it |
 | A fourth "Make a new list" for the same trip | 429, the current list stays unchanged |
 | "Refresh with the forecast" after 1 new list was used | the list is rebuilt with `source` `forecast` for those days, packed items stay, `regenerationsLeft` goes from 2 to 1 |
 | Marking an item as packed, removing an item, adding an item | no AI call is made (checked in the server log) |
@@ -333,11 +336,12 @@ The mockups use the team's five product photos. An item without a real photo (th
 
 - **Category values.** This section uses the category list proposed in the add-item section (SCRUM-10), including `outerwear` and `bag`. It must be confirmed so all domains use the same values.
 - **Activities to formality.** The table above is a first proposal and will be tuned in the POC against the mock data.
+- **Which local model.** The model in Ollama is not chosen yet. The POC will compare models by list quality and by response time on the demo computer, and P-4 (8 seconds) and the time limit will be checked against the chosen model.
 
 ## References
 
-1. Google, "Structured output", Gemini API documentation. https://ai.google.dev/gemini-api/docs/structured-output
-2. Google, "Rate limits", Gemini API documentation. https://ai.google.dev/gemini-api/docs/rate-limits
+1. Ollama, "Structured outputs" (a JSON schema in the `format` field). https://docs.ollama.com/capabilities/structured-outputs
+2. Ollama, "Models library" (open models that run locally). https://ollama.com/library
 3. Open-Meteo, "Weather Forecast API" (daily forecast up to 16 days). https://open-meteo.com/en/docs
 4. Open-Meteo, "Historical Weather API" (past weather used for the average). https://open-meteo.com/en/docs/historical-weather-api
 5. Open-Meteo, "Geocoding API" (destination search). https://open-meteo.com/en/docs/geocoding-api

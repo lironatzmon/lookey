@@ -59,14 +59,14 @@ After the outfits appear, the user can **like or dislike** each one, and can kee
 | R-3 | Each outfit comes with a short explanation (up to 2 sentences) of why it fits the occasion and the weather. |
 | R-4 | The system detects the occasion, the required formality, the city and the date from the user's message. If no city or date is given, it uses the current location (or the profile `city`) and today. |
 | R-5 | The system gets the forecast for the chosen city and date (up to 16 days ahead) and maps it to the shared weather values (`hot`, `mild`, `cold`, `rain`) with the same rules as the packing list. The forecast used is shown to the user. For a date further away, the system asks the user, as in R-12. |
-| R-6 | The user can like or dislike each outfit. A vote can be changed or removed. After a dislike, the system asks what was wrong (a specific item, the colors together, not right for the occasion, or just not today). Answering is optional. |
+| R-6 | The user can like or dislike each outfit. Tapping the other button changes the vote, and tapping the same button again removes it. After a dislike, the system asks what was wrong (a specific item, the colors together, not right for the occasion, or just not today). Answering is optional. |
 | R-7 | The system builds a taste profile from the user's votes and uses it in the next recommendations. Disliked exact combinations are never suggested again. |
 | R-8 | The user can refine a recommendation in the chat ("change the shoes", "less formal"). The system changes only what was asked and keeps the rest of the outfit when possible. |
 | R-9 | Recommendations never send images to the AI model, only the stored text tags of the items (see the AI and cost chapter). |
 | R-10 | If the closet lacks a needed item (for example formal shoes), the system still returns the best possible outfits and tells the user what is missing. |
 | R-11 | If the AI service is unavailable, the system still returns outfits using a rule-based fallback (filter by weather and formality, then pick the items with the best taste scores), marked as a basic recommendation. |
 | R-12 | If the forecast cannot be loaded, the system asks the user what the weather is like (hot, mild, cold, rainy or "I don't know"). With "I don't know", or with no answer, the system guesses the weather from the season of the date and tells the user the outfits are based on the season. |
-| R-13 | The user can see a history of past recommendations and the outfits they liked. |
+| R-13 | *(Optional, if time allows)* The user can see a history of past recommendations and the outfits they liked. |
 
 ## Architecture of this feature
 
@@ -93,30 +93,6 @@ The feature lives in the server's **Recommendations module** (NestJS):
 ## The recommendation steps (LangGraph)
 
 The recommendation is built by a **graph of five small steps**, coordinated with **LangGraph.js** (the JavaScript version of LangGraph, which fits the NestJS server). Each step reads the shared state, does one job and writes its result. **Two of the steps are AI agents** (the occasion agent and the stylist agent). The other three are ordinary code steps that call no AI model, which keeps the flow cheap, fast and easy to test.
-
-### Shared state
-
-```ts
-interface RecommendationState {
-  userId: string;
-  message: string;                 // the user's text (or the chip text)
-  previous?: Outfit[];             // set when refining an earlier answer
-  // filled by the Occasion agent
-  occasion?: string;               // e.g. "wedding", "work", "date"
-  formality?: Formality[];         // allowed values, e.g. ["formal", "smart-casual"]
-  city?: string; date?: string;    // from the message, or defaults
-  constraints?: string[];          // e.g. "comfortable", "no heels", "change the shoes"
-  // filled by the Weather step (or by the user's answer when the forecast fails)
-  weather?: { label: WeatherLabel[]; tempMin?: number; tempMax?: number; rainChance?: number; summary: string; source: "forecast" | "user" | "season" };
-  // filled by the Candidate filter
-  candidates?: ItemSummary[];      // short text form of matching items only
-  tasteSummary?: string;           // from TasteProfileService
-  // filled by the Stylist agent
-  outfits?: Outfit[];              // 3 outfits: item ids + explanation
-  missing?: string[];              // e.g. "formal shoes"
-  attempts: number;                // stylist retries (max 1)
-}
-```
 
 ### The steps
 
@@ -298,9 +274,8 @@ All endpoints require a valid JWT (`Authorization: Bearer <token>`). The server 
 | POST | `/recommendations/:id/refine` | `{ message: string }` | `201` `{ recommendation: Recommendation }` (a new one, with `parentId`) | 400, 404 not found, 429 |
 | PUT | `/recommendations/:id/outfits/:index/feedback` | `{ value: "like" \| "dislike", reason?: "item" \| "colors" \| "occasion" \| "not-today", reasonItemId?: string }` | `{ value, reason }` | 400 (for example `reasonItemId` not in the outfit), 404 |
 | DELETE | `/recommendations/:id/outfits/:index/feedback` | | `204` (vote removed) | 404 |
-| GET | `/recommendations?limit=20&before=<date>` | | `{ recommendations: Recommendation[] }` (history, newest first) | |
-| GET | `/recommendations/liked` | | `{ outfits: LikedOutfit[] }` | |
-| GET | `/taste-profile` | | `{ summary: string, top: { likes: string[], avoids: string[] } }` | |
+| GET | `/recommendations?limit=20&before=<date>` | | `{ recommendations: Recommendation[] }` (history, newest first). Optional (R-13) | |
+| GET | `/recommendations/liked` | | `{ outfits: LikedOutfit[] }`. Optional (R-13) | |
 
 `Recommendation` contains `id`, `request`, `weather`, `outfits` (each with `items: { id, name, imageUrl, category }[]`, `explanation` and the user's `vote`), `missing`, `fallback` and `createdAt`.
 
@@ -358,7 +333,7 @@ The screen follows the team design standards (docs/design-standards.md). Mockups
 - **Weather question:** when the forecast fails, a message in the chat with five buttons: Hot, Mild, Cold, Rainy, "I don't know". After "I don't know", the weather line says "Based on the season".
 - **Above the message box:** the quick-occasion chips, scrolling horizontally.
 - **Bottom:** the message box and a send button, above the app's bottom bar.
-- **History:** a clock icon in the top bar opens past recommendations and liked outfits.
+- **History (optional, if time allows):** a clock icon in the top bar opens past recommendations and liked outfits.
 
 ## Data source
 

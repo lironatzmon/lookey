@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Outfit recommendations: architecture</title>
+<link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#FFF8F0;font-family:Calibri,Carlito,Arial,sans-serif;color:#541A1A}
+#d{width:1140px;padding:28px 32px 32px;background:#FFF8F0}
+h1{margin:0 0 4px;font-size:26px;color:#946D6D}
+.sub{margin:0 0 20px;font-size:15px;color:#6E4A40}
+.grid{display:grid;grid-template-columns:240px 64px 360px 64px 300px;grid-template-rows:28px;grid-auto-rows:76px;row-gap:12px;align-items:stretch}
+.head{font-size:13px;font-weight:700;letter-spacing:1px;color:#6E4A40;text-transform:uppercase;align-self:end;padding-bottom:4px}
+.box{background:#FFFFFF;border:1.5px solid #EFE2D6;border-radius:16px;padding:8px 14px;display:flex;flex-direction:column;justify-content:center}
+.box b{font-size:16px}
+.box span{font-size:13px;color:#6E4A40}
+.ai{border:2px solid #946D6D;background:#FBF1EC}
+.tag{display:inline-block;background:#946D6D;color:#fff;font-size:11px;font-weight:700;border-radius:6px;padding:0 6px;margin-left:6px;vertical-align:middle}
+.ext{background:#D7E9F4;border-color:#D7E9F4}
+.ext span{color:#2F5568}
+.db{border:2px solid #541A1A}
+.arr{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#946D6D;text-align:center}
+.box .n,.box .tag{color:#fff}
+.n{display:inline-flex;width:22px;height:22px;border-radius:50%;background:#541A1A;color:#fff;font-size:13px;font-weight:700;align-items:center;justify-content:center;margin-right:6px;vertical-align:middle}
+.mod{grid-column:3;grid-row:2 / span 7;border:1.5px dashed #DCC3AA;border-radius:20px;margin:-8px -8px;background:#FFFFFF80}
+.foot{margin-top:18px;background:#541A1A;color:#FFF8F0;border-radius:14px;padding:12px 16px;font-size:15px}
+</style></head><body>
+<div id="d">
+<h1>Outfit recommendations: components and data flow</h1>
+<p class="sub">Five steps in a LangGraph.js graph: two AI agents (text only) and three plain code steps. Taste learning and weather use no AI.</p>
+<div class="grid">
+  <div class="head" style="grid-column:1;grid-row:1">Client (React web app)</div>
+  <div class="head" style="grid-column:3;grid-row:1">Server: NestJS Recommendations module</div>
+  <div class="head" style="grid-column:5;grid-row:1">External services and data</div>
+  <div class="mod"></div>
+
+  <!-- row 2 -->
+  <div class="box" style="grid-column:1;grid-row:2"><b><span class="n">1</span>"Recommend me" chat</b><span>occasion chips or free text, city and day</span></div>
+  <div class="arr" style="grid-column:2;grid-row:2">REST</div>
+  <div class="box" style="grid-column:3;grid-row:2"><b>RecommendationsController</b><span>JWT, validation, userId from the token, rate limit</span></div>
+
+  <!-- row 3 -->
+  <div class="box ai" style="grid-column:3;grid-row:3"><b>1. Occasion agent<span class="tag">AI</span></b><span>message → occasion, formality, city, date. Skipped for a chip</span></div>
+  <div class="arr" style="grid-column:4;grid-row:3">1 call, text</div>
+  <div class="box ext" style="grid-column:5;grid-row:3"><b>Gemini 3.5 Flash Lite</b><span>free tier; Gemma 4 31B as fallback</span></div>
+
+  <!-- row 4 -->
+  <div class="box" style="grid-column:1;grid-row:4"><b><span class="n">2</span>Weather question</b><span>only if the forecast fails: hot, mild, cold, rainy, or "I don't know" → season guess</span></div>
+  <div class="arr" style="grid-column:2;grid-row:4">if needed</div>
+  <div class="box" style="grid-column:3;grid-row:4"><b>2. Weather step</b><span>forecast → hot / mild / cold / rain (1 h cache), or the user's answer, or a season guess</span></div>
+  <div class="arr" style="grid-column:4;grid-row:4">no key</div>
+  <div class="box ext" style="grid-column:5;grid-row:4"><b>Open-Meteo</b><span>Geocoding and Forecast (16 days)</span></div>
+
+  <!-- row 5 -->
+  <div class="box" style="grid-column:3;grid-row:5"><b>3. Candidate filter</b><span>weather + formality, blocked items out, order by taste, at most 40</span></div>
+  <div class="arr" style="grid-column:4;grid-row:5">read only</div>
+  <div class="box db" style="grid-column:5;grid-row:5"><b>MongoDB: items</b><span>shared ClothingItem schema, read only</span></div>
+
+  <!-- row 6 -->
+  <div class="box" style="grid-column:1;grid-row:6"><b><span class="n">3</span>Three outfit cards</b><span>item images, explanation, refine in the chat</span></div>
+  <div class="arr" style="grid-column:2;grid-row:6">JSON</div>
+  <div class="box ai" style="grid-column:3;grid-row:6"><b>4. Stylist agent<span class="tag">AI</span></b><span>3 outfits from the candidates, with explanations in Hebrew</span></div>
+  <div class="arr" style="grid-column:4;grid-row:6">1 call, text</div>
+  <div class="box ext" style="grid-column:5;grid-row:6"><b>Gemini 3.5 Flash Lite</b><span>structured output: item ids + explanation</span></div>
+
+  <!-- row 7 -->
+  <div class="box" style="grid-column:3;grid-row:7"><b>5. Checker + rule-based fixer</b><span>rules: items exist, top/bottom/shoes, coat in cold or rain. 1 retry</span></div>
+
+  <!-- row 8 -->
+  <div class="box" style="grid-column:1;grid-row:8"><b><span class="n">4</span>👍 / 👎 and "What didn't you like?"</b><span>an item, the colors, the occasion, not today</span></div>
+  <div class="arr" style="grid-column:2;grid-row:8">REST</div>
+  <div class="box" style="grid-column:3;grid-row:8"><b>TasteProfileService + Repository</b><span>scores by code, no AI; taste summary for the stylist</span></div>
+  <div class="arr" style="grid-column:4;grid-row:8">store</div>
+  <div class="box db" style="grid-column:5;grid-row:8"><b>MongoDB: own collections</b><span>recommendations, outfitFeedback, tasteProfiles</span></div>
+</div>
+<div class="foot">A normal request makes 2 AI calls (1 after a chip), at most 3. The AI receives only short text tags of the items, never images. If the AI is down, the rule-based recommender still returns 3 outfits.</div>
+</div></body></html>

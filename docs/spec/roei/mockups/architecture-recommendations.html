@@ -45,12 +45,12 @@ h1{margin:0 0 4px;font-size:26px;color:#946D6D}
   <!-- row 4 -->
   <div class="box" style="grid-column:1;grid-row:4"><b><span class="n">2</span>Weather question</b><span>only if the forecast fails: hot, mild, cold, rainy, or "I don't know" → season guess</span></div>
   <div class="arr" style="grid-column:2;grid-row:4">if needed</div>
-  <div class="box" style="grid-column:3;grid-row:4"><b>2. Weather step</b><span>forecast → hot / mild / cold / rain (1 h cache), or the user's answer, or a season guess</span></div>
+  <div class="box" style="grid-column:3;grid-row:4"><b>2. Weather step</b><span>feels-like temperature + personal temperature → hot / mild / cold / rain (1 h cache); or the weather the user wrote, the user's answer, or a season guess</span></div>
   <div class="arr" style="grid-column:4;grid-row:4">no key</div>
   <div class="box ext" style="grid-column:5;grid-row:4"><b>Open-Meteo</b><span>Geocoding and Forecast (16 days)</span></div>
 
   <!-- row 5 -->
-  <div class="box" style="grid-column:3;grid-row:5"><b>3. Candidate filter</b><span>weather + formality, blocked items out, order by taste, at most 40</span></div>
+  <div class="box" style="grid-column:3;grid-row:5"><b>3. Candidate filter</b><span>weather, warmth and formality; blocked items out; rain-proof first; order by taste; at most 40</span></div>
   <div class="arr" style="grid-column:4;grid-row:5">read only</div>
   <div class="box db" style="grid-column:5;grid-row:5"><b>MongoDB: items</b><span>shared ClothingItem schema, read only</span></div>
 
@@ -62,14 +62,14 @@ h1{margin:0 0 4px;font-size:26px;color:#946D6D}
   <div class="box ext" style="grid-column:5;grid-row:6"><b>Gemini 3.5 Flash Lite</b><span>structured output: item ids + explanation</span></div>
 
   <!-- row 7 -->
-  <div class="box" style="grid-column:3;grid-row:7"><b>5. Checker + rule-based fixer</b><span>rules: items exist, top/bottom/shoes, coat in cold or rain. 1 retry</span></div>
+  <div class="box" style="grid-column:3;grid-row:7"><b>5. Checker + rule-based fixer</b><span>rules: items exist, top/bottom/shoes, coat in cold or rain, one item per body place. 1 retry</span></div>
 
   <!-- row 8 -->
-  <div class="box" style="grid-column:1;grid-row:8"><b><span class="n">4</span>👍 / 👎 and "What didn't you like?"</b><span>an item, the colors, the occasion, not today</span></div>
+  <div class="box" style="grid-column:1;grid-row:8"><b><span class="n">4</span>Like / dislike and "What didn't you like?"</b><span>an item, the colors, the occasion, too warm, too cold, not today</span></div>
   <div class="arr" style="grid-column:2;grid-row:8">REST</div>
   <div class="box" style="grid-column:3;grid-row:8"><b>TasteProfileService + Repository</b><span>scores by code, no AI; taste summary for the stylist</span></div>
   <div class="arr" style="grid-column:4;grid-row:8">store</div>
-  <div class="box db" style="grid-column:5;grid-row:8"><b>MongoDB: own collections</b><span>recommendations, outfitFeedback, tasteProfiles</span></div>
+  <div class="box db" style="grid-column:5;grid-row:8"><b>MongoDB: own collections</b><span>recommendations, outfitFeedback, tasteProfiles, itemTags</span></div>
 </div>
-<div class="foot">A normal request makes 2 AI calls (1 after a chip), at most 3. The AI receives only short text tags of the items, never images. If the AI is down, the rule-based recommender still returns 3 outfits.</div>
+<div class="foot">A normal request makes 2 AI calls (1 after a chip), at most 3. The AI receives only short text tags of the items, never images. New items get their tags (body place, warmth, rain-proof) once, in one short call. If the AI is down, the rule-based recommender still returns 3 outfits.</div>
 </div></body></html>

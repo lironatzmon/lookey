@@ -10,7 +10,7 @@
 |---|---|---|---|---|
 | Add an item from a photo | Photo recognition (Rom) | When the photo is uploaded | The photo, once | 1 per item |
 | Add an item from text | Digital closet (Liron) | When the description is submitted | The description, once | 1 per item |
-| Outfit recommendations | Recommendations (Roei) | When the user asks for outfits | Occasion, weather summary, short item tags (text only) | 1 to 2 per request, at most 3 |
+| Outfit recommendations | Recommendations (Roei) | When the user asks for outfits | Occasion, weather summary, short item tags (text only) | 1 to 2 per request, at most 3; plus one short call to tag new items (body place, warmth, rain-proof), once per item |
 | Smart packing list | Packing & sharing (Ron) | When the user creates a packing list | Trip details, forecast, short item tags (text only) | 1 per list, at most 4 per trip |
 
 Everything else (closet view, search, filters, statistics, taste learning, sharing, notifications) uses **no AI at all**: it reads the data that was stored when the item was added.
@@ -53,6 +53,7 @@ Recommendations are the only feature that calls the AI on every use, so they are
 | **Filter before the AI** | Code first keeps only items that fit the weather and formality, and sends at most about 40 of them. A large closet does not make the prompt larger. |
 | **Chips skip a call** | A quick-occasion chip ("Work") maps directly to an occasion and formality, so the occasion agent is not called. |
 | **Weather is not AI** | The forecast comes from a free weather API and is mapped to labels by code, with a one-hour cache per city and date. |
+| **Item tags once per item** | Body place, warmth and rain-proof are created once per new item, in one short text call for all new items, and saved. Later requests read them from the database. |
 | **Taste learning is not AI** | Likes and dislikes are counted by code and summarized into one short sentence for the prompt. |
 | **Rules check the answer** | The checker step is plain code. The stylist is called again only if a rule fails, and at most once. |
 | **Structured output** | The answer is short JSON (item ids and two sentences per outfit), not long free text. |

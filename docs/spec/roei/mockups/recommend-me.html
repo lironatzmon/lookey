@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lookey – המלץ לי</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#EFE2D6;display:flex;flex-wrap:wrap;gap:32px;justify-content:center;padding:32px 0}
+body.one{padding:0;gap:0;background:#FFF8F0;display:block}body.one .phone{position:absolute;left:0;top:0}
+*{box-sizing:border-box}button,input{font-family:inherit}button{cursor:pointer}
+.phone{position:relative;width:390px;height:844px;display:flex;flex-direction:column;background:#FFF8F0;color:#541A1A;font-family:Calibri, Carlito, 'Segoe UI', Arial, sans-serif;overflow:hidden}
+.top{display:flex;justify-content:space-between;align-items:flex-start;padding:24px 20px 8px}
+.top h1{margin:0;font-size:32px;font-weight:700;color:#946D6D;line-height:1.1}
+.top .sub{font-size:15px;color:#6E4A40;margin-top:4px}
+.circ{width:44px;height:44px;border-radius:50%;border:none;background:#D7E9F4;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.wx{display:flex;align-items:center;gap:8px;padding:4px 20px 8px;flex-wrap:wrap}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#2F5568;background:#D7E9F4;padding:6px 12px;border-radius:14px}
+.link{font-size:13px;font-weight:700;color:#541A1A;background:#FFFFFF;border:1.5px solid #DCC3AA;padding:5px 12px;border-radius:14px;display:inline-flex;align-items:center;gap:6px}
+.body{flex:1;overflow-y:auto;padding:8px 20px 16px;display:flex;flex-direction:column;gap:14px;scrollbar-width:none}.body>*{flex-shrink:0}
+.bot{align-self:flex-start;max-width:86%;background:#FFFFFF;border:1px solid #EFE2D6;border-radius:20px 20px 6px 20px;padding:12px 16px;font-size:16px;line-height:1.35;color:#541A1A}
+.me{align-self:flex-end;max-width:80%;background:#541A1A;color:#FFFFFF;border-radius:20px 20px 20px 6px;padding:12px 16px;font-size:16px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.ch{height:40px;padding:0 16px;border-radius:20px;border:1.5px solid #DCC3AA;background:#FFFFFF;font-size:15px;font-weight:700;color:#541A1A;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.ch.on{background:#541A1A;border-color:#541A1A;color:#FFFFFF}
+.over{font-size:13px;font-weight:700;letter-spacing:1px;color:#541A1A}
+.foot{display:flex;gap:10px;align-items:center;padding:10px 20px 12px;background:#FFF8F0}
+.inp{flex:1;display:flex;align-items:center;height:52px;padding:0 16px;border-radius:16px;background:#FFFFFF;border:1.5px solid #DCC3AA;font-size:16px;color:#8A6658}
+.send{width:52px;height:52px;border-radius:14px;border:none;background:#541A1A;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+nav{display:flex;justify-content:space-around;align-items:center;height:76px;padding:0 12px 10px;background:#FFFFFFCC;border-top:1.5px solid #DCC3AA;border-radius:28px 28px 0 0;flex-shrink:0}
+nav button{width:56px;height:48px;border:none;background:transparent;display:flex;align-items:center;justify-content:center}
+nav .on{border-radius:14px;background:#D7E9F4}
+.plus{width:56px!important;height:56px!important;border-radius:50%;background:#946D6D!important;margin-top:-24px;box-shadow:0 0 0 6px #FFF8F0}
+/* outfit card */
+.rail{display:flex;gap:12px;margin:0 -20px;padding:0 20px;overflow:hidden}
+.card{width:300px;flex-shrink:0;background:#FFFFFF;border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 24px #541A1A14;border:1px solid #EFE2D6}
+.card.peek{opacity:.55}
+.chead{display:flex;justify-content:space-between;align-items:center}
+.chead b{font-size:16px}.chead span{font-size:13px;color:#6E4A40}
+.pics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pic{display:flex;flex-direction:column;align-items:center;gap:6px}
+.pic i{display:flex;width:100%;height:110px;border-radius:16px;background:#FFFFFF;border:1px solid #EFE2D6;padding:6px}
+.pic img{width:100%;height:100%;object-fit:contain}
+.pic span{font-size:13px;font-weight:700;text-align:center}
+.why{font-size:15px;line-height:1.4;color:#6E4A40;margin:0}
+.votes{display:flex;gap:10px}
+.vote{flex:1;height:48px;border-radius:14px;border:1.5px solid #DCC3AA;background:#FFFFFF;font-size:15px;font-weight:700;color:#541A1A;display:flex;align-items:center;justify-content:center;gap:8px}
+.vote.on{background:#541A1A;border-color:#541A1A;color:#FFFFFF}
+.dots{display:flex;gap:6px;justify-content:center}.dots i{width:8px;height:8px;border-radius:50%;background:#DCC3AA}.dots i.on{background:#541A1A;width:20px;border-radius:4px}
+/* sheet */
+.dim{position:absolute;inset:0;background:#541A1A59}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#FFF8F0;border-radius:28px 28px 0 0;padding:12px 20px 28px;display:flex;flex-direction:column;gap:16px;box-shadow:0 -10px 30px #541A1A33}
+.grab{width:44px;height:5px;border-radius:3px;background:#DCC3AA;align-self:center}
+.sheet h2{margin:0;font-size:22px;font-weight:700}
+.sheet .sub{font-size:15px;color:#6E4A40;margin-top:-10px}
+.items3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.itb{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px;border-radius:16px;border:1.5px solid #DCC3AA;background:#FFFFFF;font-size:13px;font-weight:700;color:#541A1A}
+.itb i{display:flex;width:100%;height:76px}.itb img{width:100%;height:100%;object-fit:contain}
+.opts{display:flex;flex-direction:column;gap:8px}
+.pair{display:flex;gap:8px}.pair .opt{flex:1}
+.opt{height:48px;border-radius:14px;border:1.5px solid #DCC3AA;background:#FFFFFF;font-size:16px;font-weight:700;color:#541A1A;display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+.skip{align-self:center;border:none;background:none;font-size:15px;font-weight:700;color:#6E4A40;height:44px}
+.note{font-size:13px;color:#6E4A40;display:flex;align-items:center;gap:6px}
+.look{background:#FFFFFF;border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:10px;border:1px solid #EFE2D6;box-shadow:0 10px 24px #541A1A0F}
+.lhead{display:flex;justify-content:space-between;align-items:center}
+.lhead .meta{display:flex;flex-direction:column;gap:2px}.lhead b{font-size:16px}.lhead span{font-size:13px;color:#6E4A40}
+.star{width:44px;height:44px;border-radius:50%;border:none;background:#FFF8F0;display:flex;align-items:center;justify-content:center}
+.lpics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.lpics i{display:flex;height:84px;border-radius:14px;border:1px solid #EFE2D6;padding:6px;background:#FFFFFF}.lpics img{width:100%;height:100%;object-fit:contain}
+.count{font-size:15px;color:#6E4A40}.count b{color:#541A1A}
+.hscroll{display:flex;gap:8px;overflow:hidden;margin:0 -20px;padding:0 20px}
+.np{flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1.5px dashed #DCC3AA!important;background:#FFF8F0!important}.np em{font-style:normal;font-size:13px;color:#6E4A40}
+.pic i{height:84px!important}.itb i{height:56px!important}
+.ihead{display:flex;gap:12px;align-items:center}.ihead .ph{border:1px solid #EFE2D6;background:#FFFFFF;padding:6px}.ihead img{width:100%;height:100%;object-fit:contain}.ihead i{display:flex;width:64px;height:64px;border-radius:16px;flex-shrink:0}.ihead h2{margin:0}
+.sub2{font-size:14px;color:#6E4A40;margin-top:2px}
+.wrap{display:flex;flex-wrap:wrap;gap:8px}
+.seg{display:flex;gap:8px}.seg .ch{flex:1;justify-content:center}
+.save{height:52px;border-radius:16px;border:none;background:#541A1A;color:#FFFFFF;font-size:17px;font-weight:700}
+</style></head><body>
+
+<!-- Screen 1: start -->
+<div class="phone" id="screen-start">
+<div class="top"><div><h1>המלץ לי</h1><div class="sub">מה לובשים היום?</div></div><button class="circ" aria-label="היסטוריה"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#946D6D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></button></div>
+<div class="wx"><span class="tag">תל אביב · היום · מרגיש כמו 19°<svg data-i="mild" width="16" height="16"></svg></span><button class="link">עיר ותאריך<svg data-i="pin" width="15" height="15"></svg></button></div>
+<div class="body">
+<div class="bot">היי! לאן יוצאים? אפשר ללחוץ על אירוע, או לכתוב במילים שלך.</div>
+<div class="chips"><button class="ch">עבודה</button><button class="ch">דייט</button><button class="ch">ערב עם חברים</button><button class="ch">חתונה או אירוע</button><button class="ch">ספורט</button><button class="ch">חוף או בריכה</button><button class="ch">יומיומי</button></div>
+</div>
+<div class="foot"><span class="inp">למשל: דייט בחיפה ביום שישי</span><button class="send" aria-label="שליחה"><svg data-i="send" width="22" height="22"></svg></button></div>
+<nav data-nav></nav>
+</div>
+
+<!-- Screen 2: three outfits -->
+<div class="phone" id="screen-results">
+<div class="top"><div><h1>המלץ לי</h1></div><button class="circ" aria-label="היסטוריה"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#946D6D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></button></div>
+<div class="body">
+<div class="me">דייט בחיפה ביום שישי</div>
+<div class="wx" style="padding:0"><span class="tag">חיפה · שישי 25.12 · מרגיש כמו 20°<svg data-i="mild" width="16" height="16"></svg></span></div>
+<div class="rail">
+<div class="card">
+<div class="chead"><b>תלבושת 1</b><span>מתוך 3</span></div>
+<div class="pics"><div class="pic"><i><img src="assets/dotdress.webp" alt=""></i><span>שמלה מנוקדת</span></div><div class="pic"><i><img src="assets/necklace.png" alt=""></i><span>שרשרת לב</span></div><div class="pic"><i><img src="assets/sneakers.webp" alt=""></i><span>סניקרס ירוקות</span></div></div>
+<p class="why">השמלה המנוקדת עם השרשרת נראית מוקפדת, והסניקרס שומרות על מראה קליל ונוח לערב נעים.</p>
+<div class="votes"><button class="vote on">אהבתי<svg data-i="up" data-c="#FFFFFF" width="20" height="20"></svg></button><button class="vote">לא אהבתי<svg data-i="down" width="20" height="20"></svg></button></div>
+</div>
+<div class="card peek"><div class="chead"><b>תלבושת 2</b><span>מתוך 3</span></div><div class="pics"><div class="pic"><i><img src="assets/tee.png" alt=""></i><span>טישרט נייבי</span></div><div class="pic"><i><img src="assets/greypants.webp" alt=""></i><span>מכנס אפור</span></div><div class="pic"><i><img src="assets/sneakers.webp" alt=""></i><span>סניקרס</span></div></div></div>
+</div>
+<div class="dots"><i class="on"></i><i></i><i></i></div>
+<div class="over">רוצה לשנות משהו?</div>
+<div class="chips"><button class="ch">יותר אלגנטי</button><button class="ch">בלי שמלה</button><button class="ch">צבעים אחרים</button></div>
+</div>
+<div class="foot"><span class="inp">אפשר גם לכתוב, למשל: בלי סניקרס</span><button class="send" aria-label="שליחה"><svg data-i="send" width="22" height="22"></svg></button></div>
+<nav data-nav></nav>
+</div>
+
+<!-- Screen 3: what didn't you like -->
+<div class="phone" id="screen-dislike">
+<div class="top"><div><h1>המלץ לי</h1></div></div>
+<div class="body">
+<div class="me">דייט בחיפה ביום שישי</div>
+<div class="rail"><div class="card"><div class="chead"><b>תלבושת 1</b><span>מתוך 3</span></div><div class="pics"><div class="pic"><i><img src="assets/dotdress.webp" alt=""></i><span>שמלה מנוקדת</span></div><div class="pic"><i><img src="assets/necklace.png" alt=""></i><span>שרשרת לב</span></div><div class="pic"><i><img src="assets/sneakers.webp" alt=""></i><span>סניקרס ירוקות</span></div></div></div></div>
+</div>
+<nav data-nav></nav>
+<div class="dim"></div>
+<div class="sheet" role="dialog" aria-label="מה לא אהבת?">
+<span class="grab"></span>
+<h2>מה לא אהבת?</h2>
+<div class="sub">זה עוזר לנו להמליץ טוב יותר בפעם הבאה</div>
+<div class="over">בגד מסוים</div>
+<div class="items3"><button class="itb"><i><img src="assets/dotdress.webp" alt=""></i>השמלה</button><button class="itb"><i><img src="assets/necklace.png" alt=""></i>השרשרת</button><button class="itb"><i><img src="assets/sneakers.webp" alt=""></i>הסניקרס</button></div>
+<div class="over">או</div>
+<div class="opts"><button class="opt">הצבעים ביחד<svg data-i="palette" width="20" height="20"></svg></button><button class="opt">לא מתאים לאירוע<svg data-i="cal" width="20" height="20"></svg></button><div class="pair"><button class="opt">יהיה לי חם בזה<svg data-i="sun" width="20" height="20"></svg></button><button class="opt">יהיה לי קר בזה<svg data-i="cold" width="20" height="20"></svg></button></div><button class="opt">סתם, לא היום<svg data-i="x" width="20" height="20"></svg></button></div>
+</div>
+</div>
+
+<!-- Screen 6: item tags -->
+<div class="phone" id="screen-tags">
+<div class="top"><div><h1>המלץ לי</h1></div></div>
+<div class="body">
+<div class="me">דייט בחיפה ביום שישי</div>
+<div class="rail"><div class="card"><div class="chead"><b>תלבושת 1</b><span>מתוך 3</span></div><div class="pics"><div class="pic"><i><img src="assets/dotdress.webp" alt=""></i><span>שמלה מנוקדת</span></div><div class="pic"><i><img src="assets/necklace.png" alt=""></i><span>שרשרת לב</span></div><div class="pic"><i><img src="assets/sneakers.webp" alt=""></i><span>סניקרס ירוקות</span></div></div></div></div>
+</div>
+<nav data-nav></nav>
+<div class="dim"></div>
+<div class="sheet" role="dialog" aria-label="המדבקות של הבגד">
+<span class="grab"></span>
+<div class="ihead"><i class="ph"><img src="assets/sneakers.webp" alt=""></i><div><h2>סניקרס ירוקות</h2><div class="sub2">ככה ההמלצות מבינות את הבגד. אפשר לתקן.</div></div></div>
+<div class="over">מקום על הגוף</div>
+<div class="wrap"><button class="ch">חולצה</button><button class="ch">רגליים</button><button class="ch on">כפות רגליים</button><button class="ch">תיק</button><button class="ch">עוד...</button></div>
+<div class="over">רמת חום</div>
+<div class="seg"><button class="ch">קליל</button><button class="ch on">בינוני</button><button class="ch">חם</button></div>
+<div class="over">מתאים לגשם</div>
+<div class="seg"><button class="ch">כן</button><button class="ch on">לא</button></div>
+<button class="save">שמירה</button>
+</div>
+</div>
+
+<!-- Screen 4: weather question -->
+<div class="phone" id="screen-weather">
+<div class="top"><div><h1>המלץ לי</h1></div></div>
+<div class="body">
+<div class="me">ארוחה משפחתית בפריז ב־20 בפברואר</div>
+<div class="bot">לא הצלחנו לבדוק את מזג האוויר לתאריך הזה. איך בחוץ?</div>
+<div class="chips"><button class="ch">חם<svg data-i="sun" width="16" height="16"></svg></button><button class="ch">נעים<svg data-i="mild" width="16" height="16"></svg></button><button class="ch">קר<svg data-i="cold" width="16" height="16"></svg></button><button class="ch">גשום<svg data-i="rain" width="16" height="16"></svg></button><button class="ch">לא יודע<svg data-i="q" width="16" height="16"></svg></button></div>
+<div class="note"><svg data-i="info" width="16" height="16"></svg>אם לא יודעים, ננחש לפי העונה בתאריך הזה</div>
+</div>
+<div class="foot"><span class="inp">כתיבת הודעה</span><button class="send" aria-label="שליחה"><svg data-i="send" width="22" height="22"></svg></button></div>
+<nav data-nav></nav>
+</div>
+
+<!-- Screen 5: saved looks -->
+<div class="phone" id="screen-saved">
+<div class="top"><div><h1>לוקים שמורים</h1><div class="sub">התלבושות שאהבת</div></div></div>
+<div class="body">
+<div class="hscroll"><button class="ch on">הכל</button><button class="ch">עבודה</button><button class="ch">דייט</button><button class="ch">ערב עם חברים</button><button class="ch">ספורט</button></div>
+<div class="count"><b>2</b> לוקים</div>
+<div class="look"><div class="lhead"><div class="meta"><b>עבודה</b><span>נעים · 18.12</span></div><button class="star" aria-label="הסרה מהלוקים השמורים"><svg width="22" height="22" viewBox="0 0 24 24" fill="#946D6D" stroke="#946D6D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></button></div><div class="lpics"><i><img src="assets/tee.png" alt=""></i><i><img src="assets/greypants.webp" alt=""></i><i><img src="assets/sneakers.webp" alt=""></i></div></div><div class="look"><div class="lhead"><div class="meta"><b>דייט</b><span>נעים · 15.12</span></div><button class="star" aria-label="הסרה מהלוקים השמורים"><svg width="22" height="22" viewBox="0 0 24 24" fill="#946D6D" stroke="#946D6D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></button></div><div class="lpics"><i><img src="assets/dotdress.webp" alt=""></i><i><img src="assets/necklace.png" alt=""></i><i><img src="assets/sneakers.webp" alt=""></i></div></div>
+</div>
+<nav data-nav></nav>
+</div>
+
+<script>
+const P={
+ mild:['#2F5568','<path d="M8 4v1.5M3.5 9H5M4.8 5.8l1 1M12 6.5A3.5 3.5 0 0 0 5.2 9.6"/><path d="M8 19h9a4 4 0 0 0 0-8 5 5 0 0 0-9.6 1.5A3.3 3.3 0 0 0 8 19z"/>'],
+ sun:['#C98A2E','<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'],
+ cold:['#946D6D','<path d="M12 2v20M4 7l16 10M20 7 4 17"/><path d="m9 3 3 2 3-2M9 21l3-2 3 2"/>'],
+ rain:['#946D6D','<path d="M7 15h10a4 4 0 0 0 0-8 5 5 0 0 0-9.6 1.5A3.3 3.3 0 0 0 7 15z"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"/>'],
+ q:['#946D6D','<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5v.01"/>'],
+ info:['#946D6D','<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>'],
+ pin:['#946D6D','<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'],
+ send:['#FFFFFF','<path d="M20 12 4 4l3 8-3 8z"/><path d="M7 12h13"/>'],
+ up:['#541A1A','<path d="M7 10v11H4V10z"/><path d="M7 10l4-7a2 2 0 0 1 3.2 2.2L13 10h6a2 2 0 0 1 2 2.4l-1.4 7A2 2 0 0 1 17.6 21H7"/>'],
+ down:['#541A1A','<g transform="rotate(180 12 12)"><path d="M7 10v11H4V10z"/><path d="M7 10l4-7a2 2 0 0 1 3.2 2.2L13 10h6a2 2 0 0 1 2 2.4l-1.4 7A2 2 0 0 1 17.6 21H7"/></g>'],
+ palette:['#946D6D','<path d="M12 3a9 9 0 0 0 0 18c1.4 0 2-1 1.5-2.2-.6-1.4.3-2.8 1.8-2.8H18a3 3 0 0 0 3-3c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>'],
+ cal:['#946D6D','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'],
+ x:['#946D6D','<path d="M6 6l12 12M18 6 6 18"/>']
+};
+document.querySelectorAll('svg[data-i]').forEach(s=>{const [c,d]=P[s.dataset.i];s.setAttribute('viewBox','0 0 24 24');s.setAttribute('fill','none');s.setAttribute('stroke',s.dataset.c||c);s.setAttribute('stroke-width','1.8');s.setAttribute('stroke-linecap','round');s.setAttribute('stroke-linejoin','round');s.setAttribute('aria-hidden','true');s.innerHTML=d});
+const NAV=`<button aria-label="ארון"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8A6658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="M12 3v18M10 11v2M14 11v2"></path></svg></button>
+<button aria-label="לוקים" class="on"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#946D6D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6a2 2 0 1 1 2-2c0 1.5-2 2-2 3.5L3 14v2h18v-2z"></path></svg></button>
+<button aria-label="הוספת פריט" class="plus"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+<button aria-label="לוח שנה"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8A6658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg></button>
+<button aria-label="פרופיל"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8A6658" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg></button>`;
+document.querySelectorAll('[data-nav]').forEach(n=>n.innerHTML=NAV);
+document.querySelectorAll('.vote').forEach(v=>v.addEventListener('click',()=>{v.parentElement.querySelectorAll('.vote').forEach(o=>{if(o!==v){o.classList.remove('on');o.querySelector('svg').setAttribute('stroke','#541A1A')}});const on=v.classList.toggle('on');v.querySelector('svg').setAttribute('stroke',on?'#FFFFFF':'#541A1A')}));
+document.querySelectorAll('.ch').forEach(c=>c.addEventListener('click',()=>{c.parentElement.querySelectorAll('.ch').forEach(o=>o.classList.remove('on'));c.classList.add('on');c.querySelectorAll('svg').forEach(s=>s.setAttribute('stroke','#FFFFFF'))}));
+const one=new URLSearchParams(location.search).get('s');
+if(one){document.body.classList.add('one');document.querySelectorAll('.phone').forEach(p=>{if(p.id!==one)p.remove()})}
+</script>
+</body></html>

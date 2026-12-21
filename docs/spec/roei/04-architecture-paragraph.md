@@ -17,6 +17,7 @@ The Outfit Recommendations module suggests three complete outfits from the user'
 | Candidate filter | Keeps items that fit the weather and formality, ordered by taste |
 | Stylist agent (AI) | Builds 3 outfits from the candidates, with explanations |
 | Checker | Rule checks, one retry, rule-based replacement if needed |
+| Item tag service | Gives new items their tags (body place, warmth, rain-proof) in one short AI call, text only; saves user corrections |
 | Taste profile service | Updates scores after each vote, builds the taste summary |
 | Rule-based recommender | Fallback when the AI is unavailable |
 

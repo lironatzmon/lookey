@@ -14,7 +14,7 @@
 > | API | 7.1 API |
 > | References | 8. References |
 
-This section is the second half of the Packing & Sharing domain. The AI part (building the packing list) is specified in [01-ai-packing-list.md](01-ai-packing-list.md) (SCRUM-26). This section covers everything around it: the trip screens, sharing a closet with friends, borrowing an item, and the notifications about trips and shares. **Nothing in this section calls the AI.**
+This section is the second half of the Packing & Sharing domain. The AI part (building the packing list, with the looks built by the outfit engine of the recommendations module) is specified in [01-ai-packing-list.md](01-ai-packing-list.md) (SCRUM-26). This section covers everything around it: the trip screens, sharing a closet with friends, borrowing an item, and the notifications about trips and shares. **Nothing in this section calls the AI.**
 
 ## Purpose
 
@@ -173,9 +173,9 @@ All modules live in the server's NestJS code of the Packing & Sharing domain, ne
 | `FriendsModule` | Friend requests by username, invite links, accepting, declining and removing. Owns `friendships` and `inviteLinks`. |
 | `LendingModule` | Opens and closes items for lending, returns a friend's lent items, creates and answers borrow requests, and checks the dates. Owns `lendingItems` and `borrowRequests`. |
 | `NotificationsModule` | Creates notifications from events, serves the list and the unread count. Owns `notifications`. Includes `NotificationsScheduler`, a daily job (NestJS Schedule, 08:00 Israel time) that creates the trip reminders, the return reminders, the forecast notifications and the notifications that the weather is back. |
-| `TripsModule` (AI section) | Calls `LendingModule` to get friend suggestions for a missing entry, and to find the items the user has lent out during a trip. |
+| `TripsModule` (AI section) | Calls `LendingModule` to get friend suggestions for a missing entry, and to find the items the user has lent out during a trip. Calls the outfit engine of the recommendations module (Roei) to build the looks of a trip. |
 
-Each module reads items straight from the `items` collection, read only. No module calls the code of another domain.
+Each module reads items straight from the `items` collection, read only. No module calls the code of another domain, with one exception: the Trips module uses the `TripLooksService` that the recommendations module exports, through the contract in the AI section.
 
 ### Rules every endpoint follows
 

@@ -56,7 +56,7 @@ The work is split between two modules. **This feature plans the trip**: the weat
 | P-4 | The looks of all the days are built together, in one request to the outfit engine of the recommendations module and with one AI call, and the list is returned within 8 seconds in normal conditions. The number of days does not change the number of calls. |
 | P-5 | Every item in the list and in the looks is an item from the user's own closet. Any ID in the answer that was not sent to the engine is dropped. |
 | P-6 | The list is as small as possible: the number of items never exceeds the bag size limit (Backpack 8, Carry-on 14, Large suitcase 22), and items are chosen so they combine into different looks. The same item can appear on several days. |
-| P-7 | The list includes one look for every day of the trip. Every look is complete: a top and a bottom, or a dress, plus shoes, with a warm layer on a cold day and a rain-proof outer layer on a rainy day when the closet has one (otherwise it is listed as missing, see P-8). These are the same rules the recommendations module checks for every outfit. The packing list is exactly the items the looks use, plus the items the user keeps (P-11). |
+| P-7 | The list includes one look for every day of the trip. Every look is complete: a top and a bottom, or a dress or a jumpsuit, plus shoes, with a warm layer on a cold day and an outer layer for rain on a rainy day when the closet has one (otherwise it is listed as missing, see P-8). These are the same rules the recommendations module checks for every outfit. The packing list is exactly the items the looks use, plus the items the user keeps (P-11). |
 | P-8 | The system lists what is missing for the trip (for example swimwear for a beach trip, or a warm layer for cold evenings) as a category and a reason. It never invents an item that is not in the closet. |
 | P-9 | For each missing entry, the system shows up to 2 matching items that friends have opened for lending, with a "Request to borrow" button. This search does not call the AI. |
 | P-10 | The user can mark items as packed, remove items, add items from the closet and swap items in a look. None of these actions calls the AI. |
@@ -72,7 +72,7 @@ The work is split between two modules. **This feature plans the trip**: the weat
 
 ### What the feature reads
 
-The feature reads the user's items in the shared `ClothingItem` schema (docs/task-split.md) and **does not change it**. It uses the fields that are already stored: `id`, `name`, `category`, `colors`, `pattern`, `material`, `weather`, `formality` and `tags`. Images are never sent to the AI. The feature does not read the collections of the recommendations module (`itemTags`, `tasteProfiles`): the engine uses them on its own side.
+The feature reads the user's items in the shared `ClothingItem` schema (docs/task-split.md) and **does not change it**. It uses the fields that are already stored: `id`, `name`, `category`, `colors`, `pattern`, `material`, `weather`, `formality` and `tags`, and `deletedAt` to leave out archived items. The engine also reads the item's `bodyPlaces`. Images are never sent to the AI. The feature does not read the collections of the recommendations module (such as `tasteProfiles`): the engine uses them on its own side.
 
 During development, the feature works against the team's shared mock data file (about 30 items) and a fixed test user, as agreed in the task split.
 
@@ -131,7 +131,9 @@ The feature lives in the server's **Trips module** (NestJS), owned by the Packin
 
 The Trips module has no AI settings of its own. The address of the Ollama server and the model name are used only by the engine. Neither the model nor the weather service needs an API key.
 
-**During development** each member works without waiting for the others, as agreed in the task split. Until the engine is ready, `PackingListService` works against a stub of `TripLooksService`: the same contract, with simple looks built by the quantities in "Fallback without AI". In the integration stage the stub is replaced by the real service, with no other change in this module.
+**During development** each member works without waiting for the others, as agreed in the task split. Until the engine is ready, `PackingListService` works against a stub of `TripLooksService`: the same contract, with simple looks built by the quantities in "Fallback without AI". The stub is replaced by the real service with no other change in this module.
+
+**In the POC** the feature shows a packing list for a trip, with the forecast and a look for every day. Because the list is built from the looks, the trip part of the outfit engine is needed for the POC too. Friends, lending and notifications come after the POC.
 
 ## Weather
 
@@ -188,13 +190,13 @@ For example, Eilat (29.5° north) in December is in the warm band in winter, so 
 
 **Why one request for the whole trip, and not one per day.** A separate request per day would mean up to 14 AI calls for one trip, and each day would be planned without knowing the others, so the user would carry too many items. When all the days are planned together, the same trousers and shoes can serve several days, and the bag limit can be kept.
 
-**Why the outfit engine and not a model call of our own.** The engine already knows how to build a complete outfit from the user's closet: it has the item tags (body place, warmth, rain-proof), the taste profile, the style guidelines and the checker. Using it means that a look on a trip follows the same rules as a look at home, and that there is one place in Lookey that builds outfits.
+**Why the outfit engine and not a model call of our own.** The engine already knows how to build a complete outfit from the user's closet: it knows where each item is worn (`bodyPlaces`) and which weather it fits (`weather`), and it has the taste profile, the style guidelines and the checker. Using it means that a look on a trip follows the same rules as a look at home, and that there is one place in Lookey that builds outfits.
 
 ### Filter first
 
 Before the request, `ClosetFilterService` removes every item that cannot be used on this trip, with plain database queries:
 
-0. **Availability:** leave out items that the user has lent to a friend during the trip dates (approved borrow requests, asked from `LendingModule`, SCRUM-27).
+0. **Availability:** leave out archived items (`deletedAt`), and items that the user has lent to a friend during the trip dates (approved borrow requests, asked from `LendingModule`, SCRUM-27).
 1. **Weather:** keep an item only if its `weather` values overlap the trip's weather tags. Accessories and bags with no weather values are kept.
 2. **Activities:** keep an item only if its `formality` fits at least one planned activity:
 
@@ -202,14 +204,14 @@ Before the request, `ClosetFilterService` removes every item that cannot be used
 |---|---|
 | Walking | `sport`, `casual` |
 | Restaurants | `casual`, `smart-casual` |
-| Beach | `casual`, plus items tagged as swimwear |
+| Beach | `casual`, plus every item in the category `swimwear` |
 | Work | `smart-casual`, `formal` |
 | Sport | `sport` |
 | Formal event | `formal` |
 
 3. **Size:** if more than 80 items are left, keep the 80 that match the most trip weather tags.
 
-This keeps the request small and means the engine can only choose from items that already fit the trip. The engine then removes items the user has blocked and items whose warmth fits none of the days, and orders the rest by the user's taste.
+This keeps the request small and means the engine can only choose from items that already fit the trip. The engine then removes items the user has blocked, and orders the rest by the user's taste.
 
 ### Contract with the recommendations module
 
@@ -295,9 +297,9 @@ When the AI cannot be used, the engine first tries its fallback model once, and 
 |---|---|
 | Tops | one per day, at most 5; on trips of 4 days or more, each top is planned for two days |
 | Bottoms | one per two days, at most 3 |
-| Dresses | instead of a top and a bottom, when the user's closet and activities include them |
+| Dresses and jumpsuits | instead of a top and a bottom, when the user's closet and activities include them |
 | Shoes | one pair, plus a second pair for Sport, Beach or a Formal event |
-| Warm layer | one, if any day is tagged `cold` or `rain`; on a trip with a rainy day, a rain-proof one when the closet has it |
+| Warm layer | one, if any day is tagged `cold` or `rain`; on a trip with a rainy day, one that fits `rain` when the closet has it |
 
 Inside each category, items that fit the most trip weather tags come first. The list is marked "Basic list" (`listSource: "rules"`), and the user can try "Make a new list" again later.
 
@@ -328,7 +330,7 @@ The packing list follows the team's main cost principle: the AI tags each item o
 
 - **Text only.** The engine sends the model short lines of stored tags, never images. With up to 80 items, a request is about 2,500 tokens in. The answer grows with the number of days, and will be measured in the POC for 3, 7 and 14 days.
 - **One call per list, not per day.** All the days are planned in one AI call. The occasion agent and the weather step of the recommendations module are skipped, and a look that fails a check is fixed by rules and not by another call. Weather, filtering, friend suggestions and every edit run without the AI.
-- **Two exceptions, both short.** If the closet has new items with no item tags yet, the engine tags them first in one short call, once per item. If the main model fails, the call is tried once with the fallback model.
+- **One exception.** If the main model fails, the same call is tried once with the fallback model. There is no separate tagging call: `weather` and `bodyPlaces` are filled when the item is added, and a missing body place is set by fixed rules.
 - **A hard limit per trip.** One list plus at most 3 new lists (a refresh with the forecast counts as a new list), so a trip builds its list at most 4 times.
 - **Why a limit without a quota.** The model runs on the server computer, so there is no quota and no price per call. Each call still takes several seconds of that computer's processor and memory, and while it runs other users wait. The limit keeps one user from loading the server, especially on the demo computer.
 
@@ -396,7 +398,6 @@ The mockups use the team's five product photos. An item without a real photo (th
 
 ## Open points for the team
 
-- **Category values.** This section uses the category list proposed in the add-item section (SCRUM-10), including `outerwear` and `bag`. It must be confirmed so all domains use the same values.
 - **Activities to formality.** The table above is a first proposal and will be tuned in the POC against the mock data.
 - **The season table.** The table above is a first proposal. It does not cover height above sea level (a mountain resort is colder than its latitude suggests), and a country that spans several bands gets the band of its capital when the user picks it from the country list.
 - **The contract with the recommendations module.** `buildTripLooks` has to be confirmed with Roei before development starts, together with the one exception it needs to the rule that no module calls the code of another domain.

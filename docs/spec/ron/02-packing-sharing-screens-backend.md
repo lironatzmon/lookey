@@ -29,7 +29,7 @@ The sharing is built around lending, not around showing a closet. Friends see on
 
 ## Usage scenarios
 
-**Scenario 1: becoming friends.** Noa wants to borrow from Maya, who is already on Lookey. In Profile she taps "Friends" and then "Add a friend", types Maya's username and sends the request. Maya gets a notification, opens it and taps "Accept". Maya's closet now appears in Noa's friends list. Noa's brother Dan is not on Lookey yet, so she taps "Invite with a link" instead and sends the link in a chat. When Dan opens it and signs up, they are friends at once, because the link came from Noa.
+**Scenario 1: becoming friends.** Noa wants to borrow from Maya, who is already on Lookey. In Profile she taps "Friends" and then "Add a friend", types Maya's email address and sends the request. Maya gets a notification, opens it and taps "Accept". Maya's closet now appears in Noa's friends list. Noa's brother Dan is not on Lookey yet, so she taps "Invite with a link" instead and sends the link in a chat. When Dan opens it and signs up, they are friends at once, because the link came from Noa.
 
 **Scenario 2: borrowing the jacket.** Noa's packing list for Eilat says "A light jacket is missing" and offers Maya's denim jacket. She taps "Request", the dates 24 to 26 December are already filled in from the trip, and she adds "Thanks! I'll bring it back Sunday". Maya gets a notification, opens the request, sees the jacket, the dates and the message, and taps "Approve". Noa gets a notification, and the jacket appears in her list as "Borrowed from Maya". On Sunday Maya receives her jacket, opens the request and taps "Returned". The jacket is free for other requests again.
 
@@ -38,7 +38,7 @@ The sharing is built around lending, not around showing a closet. Friends see on
 ## User flow
 
 1. **Trips.** The Plan tab lists the user's trips (upcoming first) with a progress line, for example "Packed 2 of 5". "New trip" starts the flow described in the AI section. A trip opens its packing list and its looks.
-2. **Friends.** In Profile, "Friends" shows the friends list, incoming requests and outgoing requests. "Add a friend" asks for a username. "Invite with a link" creates a link that the user shares with the phone's share sheet.
+2. **Friends.** In Profile, "Friends" shows the friends list, incoming requests and outgoing requests. "Add a friend" asks for an email address. "Invite with a link" creates a link that the user shares with the phone's share sheet.
 3. **Opening items for lending.** "My items for lending" lists the user's own items with a switch for each. Items that are lent out right now show the friend's name and the return date.
 4. **A friend's closet.** Tapping a friend opens a grid of only the items that friend opened for lending. Each item has a "Request" button.
 5. **A borrow request.** A small sheet asks for the dates (filled in from the trip when the request starts from a packing list) and an optional message, then sends the request.
@@ -59,7 +59,7 @@ The sharing is built around lending, not around showing a closet. Friends see on
 
 | ID | Requirement |
 |---|---|
-| F-1 | A user can send a friend request to another user by exact username. The other user can accept or decline. |
+| F-1 | A user can send a friend request to another user by exact email address. The other user can accept or decline. |
 | F-2 | A user can create an invite link. Whoever opens it while signed in becomes the user's friend immediately, with no second approval. A link works once and expires after 7 days. |
 | F-3 | A user cannot send a request to themselves, to an existing friend, or to a user with a pending request. The error says which of these it is. |
 | F-4 | A user can remove a friend. The friendship ends for both sides, their pending requests are cancelled, and approved borrows keep their dates. |
@@ -78,6 +78,7 @@ The sharing is built around lending, not around showing a closet. Friends see on
 | L-7 | In the borrower's packing list, an approved borrow is shown as "Borrowed from <name>" in the place of the missing entry it answers. A borrowed item is never added to the borrower's own closet. |
 | L-8 | An item that is lent out during the dates of the owner's own trip is left out of the owner's packing list for that trip. |
 | L-9 | A user sees their incoming and outgoing requests with the status of each one: pending, approved, declined, cancelled or returned. |
+| L-10 | One endpoint returns the user's items that are lent out in a date range. The recommendations skip these items, and the closet marks an item that is lent out now as "Lent out". |
 
 ### Notifications
 
@@ -93,9 +94,17 @@ The sharing is built around lending, not around showing a closet. Friends see on
 
 ## Data
 
-All collections below belong to the Packing & Sharing domain. The shared `ClothingItem` schema **is not changed**: whether an item is open for lending is stored in a collection of its own, the same way the team keeps other domains' data apart.
+All collections below belong to the Packing & Sharing domain. Whether an item is **open for lending** is stored in a collection of its own (`lendingItems`), the same way the team keeps other domains' data apart.
 
-The feature assumes the users collection (SCRUM-11) has a unique `username` and a display name. This is listed in the open points.
+Whether an item is **lent out now** is stored in one field of the shared `ClothingItem` schema, `lending`, so the closet can mark the item as "Lent out":
+
+| Field | Type | Notes |
+|---|---|---|
+| `lending` | object or null | `null` when the item is not lent out. When it is: `lentTo` (the friend's user ID) and `lentUntil` (the end date) |
+
+Only `LendingModule` writes this field: it fills it when a loan starts and clears it when the item is returned. The other modules only read it.
+
+The feature uses two fields of the shared `users` collection (SCRUM-11): the unique `email`, to find a user for a friend request, and `name`, which is shown to friends.
 
 ### `friendships`
 
@@ -104,7 +113,7 @@ The feature assumes the users collection (SCRUM-11) has a unique `username` and 
 | `id` | ObjectId | |
 | `requesterId`, `addresseeId` | ObjectId | the user who asked, and the user who was asked. For an invite link, the creator is the requester |
 | `status` | enum | `pending`, `accepted`, `declined` |
-| `via` | enum | `username` or `link` |
+| `via` | enum | `email` or `link` |
 | `createdAt`, `respondedAt` | Date | |
 
 A unique index on the pair of users (in either order) prevents duplicates.
@@ -149,7 +158,7 @@ A copy of the item's name and photo is stored in the request, so the request sta
 | `id` | ObjectId | |
 | `userId` | ObjectId | who gets it |
 | `type` | enum | see the table below |
-| `refId` | ObjectId | the friendship, request or trip it is about |
+| `refId` | ObjectId | the friendship, request, trip or unworn item reminder it is about |
 | `text` | string | Hebrew, built by the server |
 | `readAt` | Date or null | |
 | `createdAt` | Date | |
@@ -170,12 +179,12 @@ All modules live in the server's NestJS code of the Packing & Sharing domain, ne
 
 | Module | Responsibility |
 |---|---|
-| `FriendsModule` | Friend requests by username, invite links, accepting, declining and removing. Owns `friendships` and `inviteLinks`. |
-| `LendingModule` | Opens and closes items for lending, returns a friend's lent items, creates and answers borrow requests, and checks the dates. Owns `lendingItems` and `borrowRequests`. |
-| `NotificationsModule` | Creates notifications from events, serves the list and the unread count. Owns `notifications`. Includes `NotificationsScheduler`, a daily job (NestJS Schedule, 08:00 Israel time) that creates the trip reminders, the return reminders, the forecast notifications and the notifications that the weather is back. |
+| `FriendsModule` | Friend requests by email, invite links, accepting, declining and removing. Owns `friendships` and `inviteLinks`. |
+| `LendingModule` | Opens and closes items for lending, returns a friend's lent items, creates and answers borrow requests, checks the dates, and returns the items that are lent out in a date range. Owns `lendingItems` and `borrowRequests`, and is the only module that writes the `lending` field of an item. |
+| `NotificationsModule` | Creates notifications from events, serves the list and the unread count. Owns `notifications`. Includes `NotificationsScheduler`, a daily job (NestJS Schedule, 08:00 Israel time) that creates the trip reminders, the return reminders, the forecast notifications and the notifications that the weather is back. The weekly reminders about unworn items (Rom) are sent through this module too. |
 | `TripsModule` (AI section) | Calls `LendingModule` to get friend suggestions for a missing entry, and to find the items the user has lent out during a trip. Calls the outfit engine of the recommendations module (Roei) to build the looks of a trip. |
 
-Each module reads items straight from the `items` collection, read only. No module calls the code of another domain, with one exception: the Trips module uses the `TripLooksService` that the recommendations module exports, through the contract in the AI section.
+Each module reads items straight from the `items` collection. In this domain only `LendingModule` writes to it, and only the `lending` field. Apart from the shared notifications service, no module calls the code of another domain, with one exception: the Trips module uses the `TripLooksService` that the recommendations module exports, through the contract in the AI section.
 
 ### Rules every endpoint follows
 
@@ -198,6 +207,7 @@ Delivery is **inside the app**: the server stores the notification, and the app 
 | `trip_reminder` | 3 days before a trip with unpacked items | the trip's owner | the packing list |
 | `forecast_available` | days that used average weather come within 16 days | the trip's owner | the packing list |
 | `weather_restored` | the weather service answers again for a trip whose days used the season table | the trip's owner | the packing list |
+| `unworn_items` | the weekly job of the usage tracking domain (Rom) finds unworn items | the item's owner | the "Unworn" list |
 
 ## Screens
 
@@ -216,8 +226,8 @@ The screens follow scenario 2. Trips, Friends and Notifications show Noa's view 
 ## Server flows
 
 ```
-POST /friends/requests { username }
-  1. Find the user by username; check F-3 (self, friend, pending) and F-5 (20 a day)
+POST /friends/requests { email }
+  1. Find the user by exact email; check F-3 (self, friend, pending) and F-5 (20 a day)
   2. Save friendship (pending); create friend_request for the addressee
 
 POST /friends/invite-links
@@ -241,7 +251,11 @@ POST /borrow-requests { itemId, startDate, endDate, message, tripId }
 PATCH /borrow-requests/:id { status }
  11. owner: approved | declined | returned. borrower: cancelled (only from pending)
  12. approved: check again that no approved borrow overlaps (409), then create borrow_approved
-     declined: create borrow_declined. returned: free the item
+     declined: create borrow_declined. returned: free the item and clear its lending field
+     When the loan starts, fill the item's lending field (lentTo, lentUntil)
+
+GET /lending/lent-out?start&end
+     Return the IDs of the user's items with an approved borrow that overlaps the dates
 
 Daily job, 08:00
  13. trip_reminder for trips that start in 3 days with unpacked items
@@ -261,7 +275,7 @@ All endpoints require a valid JWT (`Authorization: Bearer <token>`).
 | Method | Path | Request | Response | Errors |
 |---|---|---|---|---|
 | GET | `/friends` | | `{ friends, incoming, outgoing }` | |
-| POST | `/friends/requests` | `{ username }` | `201` with the friendship | 404 no such user, 409 already friends or pending, 400 own username, 429 daily limit |
+| POST | `/friends/requests` | `{ email }` | `201` with the friendship | 404 no such user, 409 already friends or pending, 400 own email, 429 daily limit |
 | PATCH | `/friends/requests/:id` | `{ status: "accepted" \| "declined" }` | the friendship | 403 not the addressee, 404 |
 | DELETE | `/friends/:userId` | | `204` | 404 |
 | POST | `/friends/invite-links` | | `{ url, expiresAt }` | |
@@ -274,6 +288,7 @@ All endpoints require a valid JWT (`Authorization: Bearer <token>`).
 |---|---|---|---|---|
 | GET | `/lending/items` | | the user's items with `open` and the current borrow, if any | |
 | PUT | `/lending/items/:itemId` | `{ open: boolean }` | the item | 404 not the user's item |
+| GET | `/lending/lent-out` | `?start&end` | `{ itemIds }`, the user's items that are lent out in these dates | 400 invalid dates |
 | POST | `/borrow-requests` | `{ itemId, startDate, endDate, message?, tripId? }` | `201` with the request | 400 validation, 403 not friends or item not open, 409 dates overlap an approved borrow |
 | GET | `/borrow-requests` | `?role=incoming\|outgoing&status=` | the user's requests, newest first | |
 | PATCH | `/borrow-requests/:id` | `{ status }` | the request | 403 not allowed for this user, 409 overlap or wrong current status |
@@ -292,7 +307,7 @@ The trip endpoints are in the AI section.
 
 | Situation | What the user sees |
 |---|---|
-| Username not found | "We couldn't find this username. Check the spelling." |
+| Email not found | "We couldn't find a user with this email. Check the spelling, or invite them with a link." |
 | Already friends, or a request is waiting | "You are already friends." / "A request is already waiting for an answer." |
 | Invite link expired or already used | "This link is no longer valid. Ask for a new one." |
 | The item was closed for lending before the request | "This item is no longer open for lending." |
@@ -304,7 +319,8 @@ The trip endpoints are in the AI section.
 ## Privacy and security
 
 - Friends see only items the owner opened for lending: no other item, no count of the closet, no photos of the rest and no wear history.
-- A friend request is by **exact** username. There is no search by name or prefix, so the user list cannot be browsed.
+- A friend request is by **exact** email address. There is no search by name or prefix, so the user list cannot be browsed.
+- An email address is shown only while a request is waiting for an answer: the sender's to the person who got the request, and the address the sender typed to the sender. The friends list and a friend's closet show only the name.
 - An invite link is random, works once and expires after 7 days. It carries no user data.
 - A user cannot read a friend's closet without an accepted friendship, even if they know the user's ID. The check is on the server.
 - Friend requests are limited to 20 a day per user, to prevent spam.
@@ -315,8 +331,8 @@ The trip endpoints are in the AI section.
 
 | Input | Expected result |
 |---|---|
-| Noa sends a friend request to Maya's username | a `pending` friendship, and Maya gets a `friend_request` notification |
-| Noa sends a second request to the same username | 409 |
+| Noa sends a friend request to Maya's email | a `pending` friendship, and Maya gets a `friend_request` notification |
+| Noa sends a second request to the same email | 409 |
 | Dan opens Noa's invite link | a `accepted` friendship, the link is marked used |
 | Dan opens the same link again, or a link older than 7 days | 410 |
 | A user who is not a friend calls `GET /friends/:userId/closet` | 403 |
@@ -324,17 +340,15 @@ The trip endpoints are in the AI section.
 | Maya closes an item that has a pending request | the request is `declined`, and Noa gets `borrow_declined` |
 | Noa requests the jacket for 24 to 26 December, and Maya approves | `approved`, Noa gets `borrow_approved`, her packing list shows "Borrowed from Maya" |
 | A second friend requests the same jacket for 25 to 27 December, and Maya tries to approve | 409 |
-| Maya marks the request "Returned" | the item is free for any dates again |
+| Maya marks the request "Returned" | the item is free for any dates again, and its `lending` field is `null` |
+| `GET /lending/lent-out` for 25 December, while the jacket is lent for 24 to 26 December | the jacket's ID is in `itemIds` |
 | The daily job runs twice in the same morning | no notification appears twice (N-4) |
 | A trip starts in 3 days and 2 of 5 items are packed | one `trip_reminder` with "Packed 2 of 5" |
 
 ## Open points for the team
 
-- **Username.** The login and registration section (SCRUM-11) must include a unique `username` and a display name. This section depends on it.
 - **Lending.** The first version has a request, an answer and a return. Whether the app should also remind the owner is decided here as "yes, one reminder", and can be removed.
 - **Notification delivery.** The first version is inside the app only. Push notifications would need an external service and are left out of this specification.
-- **Lent items outside the packing list.** Today only the packing list leaves out an item that the owner has lent to a friend (L-8). Every other module reads `items` directly, so the outfit recommendations ("Recommend me") can suggest an item that is at a friend's place, and the closet screen shows it with no mark. Three options for the team: (1) keep it as a known limit; (2) `LendingModule` offers one endpoint that returns the IDs of the user's items that are lent out in a date range, which the recommendations and the closet screen can use to leave them out or mark them "Lent until 26.12"; or (3) add a field such as `lentUntil` to the shared `ClothingItem` schema. Option 2 is proposed, because it keeps the shared schema unchanged and keeps the permission check in one place. To be decided with the recommendations domain (Roei) and the closet domain.
-- **Where trips live in the navigation.** The mockups put the Plan tab under the calendar icon. The design standards have no tab for trips, so the team should confirm it.
 
 ## References
 

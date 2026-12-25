@@ -26,7 +26,7 @@ h1{margin:0 0 4px;font-size:26px;color:#946D6D}
   <div>
     <div class="head">Client (React web app)</div>
     <div class="box"><b><span class="n">1</span>Trips</b><span>list, progress, packing list</span></div>
-    <div class="box"><b><span class="n">2</span>Friends</b><span>add by username, invite link</span></div>
+    <div class="box"><b><span class="n">2</span>Friends</b><span>add by email, invite link</span></div>
     <div class="box"><b><span class="n">3</span>A friend's closet</b><span>lent items, borrow request</span></div>
     <div class="box"><b><span class="n">4</span>My items for lending</b><span>switches, incoming requests</span></div>
     <div class="box"><b><span class="n">5</span>Notifications</b><span>bell, unread count every 60 s</span></div>
@@ -50,5 +50,5 @@ h1{margin:0 0 4px;font-size:26px;color:#946D6D}
     <div class="box ext"><b>Open-Meteo</b><span>forecast check for the reminders (AI section)</span></div>
   </div>
 </div>
-<div class="foot">Items are read from the shared <b>items</b> collection (read only). The shared ClothingItem schema is not changed: "open for lending" lives in lendingItems.</div>
+<div class="foot">Items are read from the shared <b>items</b> collection. Only LendingModule writes to it, and only the <b>lending</b> field: who has the item and until when. "Open for lending" lives in lendingItems.</div>
 </div></body></html>
